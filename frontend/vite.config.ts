@@ -1,10 +1,12 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { resolveBackendUrl } from './src/config.ts'
 
 const apiProxy = {
   '/web': {
-    target: 'http://localhost:8080',
+    target: resolveBackendUrl(),
     changeOrigin: true,
+    secure: true,
   },
 }
 

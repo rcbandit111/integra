@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-The Vite dev server proxies `/web` to `http://localhost:8080`.
+Set the backend host or origin in `src/config.ts`. All API requests go to `backendUrl`. The Vite dev server, preview, and Docker image proxy `/web` to that URL.
 
 ```bash
 npm run build
@@ -37,4 +37,4 @@ docker build -t integra-frontend .
 docker run --rm -p 8081:80 --add-host=host.docker.internal:host-gateway integra-frontend
 ```
 
-The image serves the built app on port `80` and proxies `/web` to `API_UPSTREAM` (default `http://host.docker.internal:8080`). Override it with `-e API_UPSTREAM=...` if the backend is elsewhere.
+The image serves the built app on port `80` and proxies `/web` to `backendUrl` from `src/config.ts`. Override the proxy target with `-e API_UPSTREAM=...` if needed. When the configured host is `localhost`, Docker rewrites it to `host.docker.internal`.

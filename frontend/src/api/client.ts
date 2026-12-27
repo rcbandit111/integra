@@ -1,3 +1,13 @@
+import { apiUrl } from '../config'
+
+function requestUrl(path: string): string {
+  const absoluteUrl = apiUrl(path)
+  if (new URL(absoluteUrl).origin !== window.location.origin) {
+    return path.startsWith('/') ? path : `/${path}`
+  }
+  return absoluteUrl
+}
+
 export class ApiError extends Error {
   status: number
 
@@ -31,7 +41,7 @@ async function readErrorMessage(response: Response): Promise<string> {
 }
 
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
+  const response = await fetch(requestUrl(path), {
     ...init,
     headers: {
       Accept: 'application/json',
