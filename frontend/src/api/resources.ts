@@ -1,0 +1,157 @@
+import { apiRequest } from './client'
+import type {
+  Lead,
+  LeadPayload,
+  ListParams,
+  Note,
+  NoteListParams,
+  NotePayload,
+  PageResponse,
+  Task,
+  TaskListParams,
+  TaskPayload,
+  PartnershipRequest,
+  PartnershipRequestPayload,
+  SalesRequest,
+  SalesRequestPayload,
+  Signup,
+  SignupPayload,
+} from './types'
+
+function listQuery(params: ListParams = {}): string {
+  const search = new URLSearchParams()
+  if (params.name) {
+    search.set('name', params.name)
+  }
+  if (params.createdAt) {
+    search.set('created_at', params.createdAt)
+  }
+  if (params.offset != null) {
+    search.set('offset', String(params.offset))
+  }
+  if (params.limit != null) {
+    search.set('limit', String(params.limit))
+  }
+  const query = search.toString()
+  return query ? `?${query}` : ''
+}
+
+function noteListQuery(params: NoteListParams = {}): string {
+  const search = new URLSearchParams(listQuery(params).replace(/^\?/, ''))
+  if (params.resourceType) {
+    search.set('resource_type', params.resourceType)
+  }
+  if (params.resourceId != null) {
+    search.set('resource_id', String(params.resourceId))
+  }
+  if (params.archived != null) {
+    search.set('archived', String(params.archived))
+  }
+  const query = search.toString()
+  return query ? `?${query}` : ''
+}
+
+export const signupsApi = {
+  list: (params?: ListParams) =>
+    apiRequest<PageResponse<Signup>>(`/web/signups${listQuery(params)}`),
+  get: (id: number) => apiRequest<Signup>(`/web/signups/${id}`),
+  create: (payload: SignupPayload) =>
+    apiRequest<Signup>('/web/signups', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  update: (id: number, payload: SignupPayload) =>
+    apiRequest<Signup>(`/web/signups/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  remove: (id: number) =>
+    apiRequest<void>(`/web/signups/${id}`, { method: 'DELETE' }),
+}
+
+export const leadsApi = {
+  list: (params?: ListParams) =>
+    apiRequest<PageResponse<Lead>>(`/web/leads${listQuery(params)}`),
+  get: (id: number) => apiRequest<Lead>(`/web/leads/${id}`),
+  create: (payload: LeadPayload) =>
+    apiRequest<Lead>('/web/leads', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  update: (id: number, payload: LeadPayload) =>
+    apiRequest<Lead>(`/web/leads/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  remove: (id: number) =>
+    apiRequest<void>(`/web/leads/${id}`, { method: 'DELETE' }),
+}
+
+export const salesRequestsApi = {
+  list: (params?: ListParams) =>
+    apiRequest<PageResponse<SalesRequest>>(`/web/sales-requests${listQuery(params)}`),
+  get: (id: number) => apiRequest<SalesRequest>(`/web/sales-requests/${id}`),
+  create: (payload: SalesRequestPayload) =>
+    apiRequest<SalesRequest>('/web/sales-requests', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  update: (id: number, payload: SalesRequestPayload) =>
+    apiRequest<SalesRequest>(`/web/sales-requests/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  remove: (id: number) =>
+    apiRequest<void>(`/web/sales-requests/${id}`, { method: 'DELETE' }),
+}
+
+export const partnershipRequestsApi = {
+  list: (params?: ListParams) =>
+    apiRequest<PageResponse<PartnershipRequest>>(
+      `/web/partnership-requests${listQuery(params)}`,
+    ),
+  get: (id: number) =>
+    apiRequest<PartnershipRequest>(`/web/partnership-requests/${id}`),
+  create: (payload: PartnershipRequestPayload) =>
+    apiRequest<PartnershipRequest>('/web/partnership-requests', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  update: (id: number, payload: PartnershipRequestPayload) =>
+    apiRequest<PartnershipRequest>(`/web/partnership-requests/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  remove: (id: number) =>
+    apiRequest<void>(`/web/partnership-requests/${id}`, { method: 'DELETE' }),
+}
+
+export const notesApi = {
+  list: (params?: NoteListParams) =>
+    apiRequest<PageResponse<Note>>(`/web/notes${noteListQuery(params)}`),
+  create: (payload: NotePayload) =>
+    apiRequest<Note>('/web/notes', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  setArchived: (id: number, archived: boolean) =>
+    apiRequest<Note>(`/web/notes/${id}/archived`, {
+      method: 'PUT',
+      body: JSON.stringify({ archived }),
+    }),
+}
+
+export const tasksApi = {
+  list: (params?: TaskListParams) =>
+    apiRequest<PageResponse<Task>>(`/web/tasks${noteListQuery(params)}`),
+  create: (payload: TaskPayload) =>
+    apiRequest<Task>('/web/tasks', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  setArchived: (id: number, archived: boolean) =>
+    apiRequest<Task>(`/web/tasks/${id}/archived`, {
+      method: 'PUT',
+      body: JSON.stringify({ archived }),
+    }),
+}

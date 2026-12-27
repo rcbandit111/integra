@@ -1,0 +1,160 @@
+package com.integra.service.web;
+
+import com.integra.service.domain.LeadRepository;
+import com.integra.service.domain.Note;
+import com.integra.service.domain.NoteRepository;
+import com.integra.service.domain.PartnershipRequestRepository;
+import com.integra.service.domain.SalesRequestRepository;
+import com.integra.service.domain.SignupRepository;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+@Path("/web/notes")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class NoteResource {
+
+    private static final String DEFAULT_CREATED_BY = "Integra";
+
+    private final NoteRepository noteRepository;
+    private final SignupRepository signupRepository;
+    private final LeadRepository leadRepository;
+    private final SalesRequestRepository salesRequestRepository;
+    private final PartnershipRequestRepository partnershipRequestRepository;
+
+    @Inject
+    public NoteResource(
+            NoteRepository noteRepository,
+            SignupRepository signupRepository,
+            LeadRepository leadRepository,
+            SalesRequestRepository salesRequestRepository,
+            PartnershipRequestRepository partnershipRequestRepository) {
+        this.noteRepository = noteRepository;
+        this.signupRepository = signupRepository;
+        this.leadRepository = leadRepository;
+        this.salesRequestRepository = salesRequestRepository;
+        this.partnershipRequestRepository = partnershipRequestRepository;
+    }
+
+    @GET
+    public PageResponse<Note> list(
+            @QueryParam("name") String name,
+            @QueryParam("created_at") String createdAt,
+            @QueryParam("offset") Integer offset,
+            @QueryParam("limit") Integer limit,
+            @QueryParam("resource_type") String resourceType,
+            @QueryParam("resource_id") Long resourceId,
+            @QueryParam("archived") Boolean archived) {
+        var criteria = ListQuery.parse(name, createdAt, offset, limit);
+        String resolvedType = resolveListResourceType(resourceType, resourceId);
+        return new PageResponse<>(
+                noteRepository.search(criteria, resolvedType, resourceId, archived),
+                noteRepository.count(criteria, resolvedType, resourceId, archived),
+                criteria.offset(),
+                criteria.limit());
+    }
+
+    @GET
+    @Path("/{id}")
+    public Note get(@PathParam("id") Long id) {
+        return noteRepository.findById(id)
+                .orElseThrow(NotFoundException::new);
+    }
+
+    @POST
+    public Response create(NoteCreateRequest body) {
+        if (body == null) {
+            throw new IllegalArgumentException("request body is required");
+        }
+        requireNonBlank(body.name(), "name");
+        requireNonBlank(body.content(), "content");
+        if (body.resourceId() == null) {
+            throw new IllegalArgumentException("resourceId is required");
+        }
+
+        String resourceType = NoteResourceType.parse(body.resourceType());
+        requireParent(resourceType, body.resourceId());
+
+        Note created = noteRepository.save(
+                body.name().trim(),
+                body.content().trim(),
+                createdByOrDefault(body.createdBy()),
+                resourceType,
+                body.resourceId());
+        return Response.status(Response.Status.CREATED).entity(created).build();
+    }
+
+    @PUT
+    @Path("/{id}")
+    public Note update(@PathParam("id") Long id, NoteCreateRequest body) {
+        if (body == null) {
+            throw new IllegalArgumentException("request body is required");
+        }
+        requireNonBlank(body.name(), "name");
+        requireNonBlank(body.content(), "content");
+
+        return noteRepository.update(
+                        id,
+                        body.name().trim(),
+                        body.content().trim(),
+                        createdByOrDefault(body.createdBy()))
+                .orElseThrow(NotFoundException::new);
+    }
+
+    @PUT
+    @Path("/{id}/archived")
+    public Note setArchived(@PathParam("id") Long id, NoteArchiveRequest body) {
+        if (body == null || body.archived() == null) {
+            throw new IllegalArgumentException("archived is required");
+        }
+        return noteRepository.setArchived(id, body.archived())
+                .orElseThrow(NotFoundException::new);
+    }
+
+    @DELETE
+    @Path("/{id}")
+    public Response delete(@PathParam("id") Long id) {
+        if (!noteRepository.deleteById(id)) {
+            throw new NotFoundException();
+        }
+        return Response.noContent().build();
+    }
+
+    private String resolveListResourceType(String resourceType, Long resourceId) {
+        boolean hasType = resourceType != null && !resourceType.isBlank();
+        boolean hasId = resourceId != null;
+        if (hasType != hasId) {
+            throw new IllegalArgumentException("resource_type and resource_id must be provided together");
+        }
+        return hasType ? NoteResourceType.parse(resourceType) : null;
+    }
+
+    private void requireParent(String resourceType, Long resourceId) {
+        boolean exists = switch (resourceType) {
+            case NoteResourceType.SIGNUP -> signupRepository.findById(resourceId).isPresent();
+            case NoteResourceType.LEAD -> leadRepository.findById(resourceId).isPresent();
+            case NoteResourceType.SALES_REQUEST -> salesRequestRepository.findById(resourceId).isPresent();
+            case NoteResourceType.PARTNERSHIP_REQUEST ->
+                    partnershipRequestRepository.findById(resourceId).isPresent();
+            default -> false;
+        };
+        if (!exists) {
+            throw new NotFoundException();
+        }
+    }
+
+    private static String createdByOrDefault(String createdBy) {
+        if (createdBy == null || createdBy.isBlank()) {
+            return DEFAULT_CREATED_BY;
+        }
+        return createdBy.trim();
+    }
+
+    private static void requireNonBlank(String value, String field) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(field + " is required");
+        }
+    }
+}

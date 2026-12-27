@@ -1,0 +1,58 @@
+import { Link } from 'react-router-dom'
+
+export function HelpCenterPage() {
+  return (
+    <section className="help-page">
+      <div className="page-header">
+        <div>
+          <h1>Help center</h1>
+          <p>How to use the Integra web console.</p>
+        </div>
+      </div>
+
+      <article className="card">
+        <h2>Records</h2>
+        <p>
+          Use the menu to open Signups, Leads, Sales requests, or Partnership requests. Each list
+          has a Search dropdown, a New button for the create form, and View, Edit, and Delete on
+          every row.
+        </p>
+        <ul className="help-list">
+          <li>
+            <Link to="/signups">Signups</Link>
+            <span>Account records from `/web/signups`</span>
+          </li>
+          <li>
+            <Link to="/leads">Leads</Link>
+            <span>Lead records from `/web/leads`</span>
+          </li>
+          <li>
+            <Link to="/sales-requests">Sales requests</Link>
+            <span>Inbound sales requests from `/web/sales-requests`</span>
+          </li>
+          <li>
+            <Link to="/partnership-requests">Partnership requests</Link>
+            <span>Partner requests from `/web/partnership-requests`</span>
+          </li>
+        </ul>
+      </article>
+
+      <article className="card">
+        <h2>Profiles</h2>
+        <p>
+          A profile page shows the record, then Notes and Tasks. Use Active and Archived tabs, and
+          Add note or Add task to save a label and body. Refresh, Edit, and Delete stay at the top
+          of the page.
+        </p>
+      </article>
+
+      <article className="card">
+        <h2>Overview</h2>
+        <p>
+          The <Link to="/">Overview</Link> page shows live counts and recent records. Refresh
+          reloads those numbers from the Integra web API.
+        </p>
+      </article>
+    </section>
+  )
+}

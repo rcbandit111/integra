@@ -1,0 +1,222 @@
+import { type FormEvent, useCallback, useRef, useState } from 'react'
+import { tasksApi } from '../api/resources'
+import type { NoteResourceType, Task } from '../api/types'
+import { useAsync } from '../hooks/useAsync'
+import { formatDate } from '../utils/format'
+import { FormField } from './FormField'
+import { StatusBanner } from './StatusBanner'
+
+type TasksTab = 'active' | 'archived'
+
+type ProfileTasksProps = {
+  resourceType: NoteResourceType
+  resourceId: number
+}
+
+const PAGE_SIZE = 100
+
+export function ProfileTasks({ resourceType, resourceId }: ProfileTasksProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const [tab, setTab] = useState<TasksTab>('active')
+  const [label, setLabel] = useState('')
+  const [body, setBody] = useState('')
+  const [formError, setFormError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const loadTasks = useCallback(
+    () =>
+      tasksApi.list({
+        resourceType,
+        resourceId,
+        archived: tab === 'archived',
+        limit: PAGE_SIZE,
+      }),
+    [resourceId, resourceType, tab],
+  )
+
+  const { data, error, loading, reload } = useAsync(
+    loadTasks,
+    `tasks-${resourceType}-${resourceId}-${tab}`,
+  )
+
+  function resetForm() {
+    setLabel('')
+    setBody('')
+    setFormError(null)
+  }
+
+  function openDialog() {
+    resetForm()
+    dialogRef.current?.showModal()
+  }
+
+  function closeDialog() {
+    dialogRef.current?.close()
+    resetForm()
+  }
+
+  async function handleCreate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const name = label.trim()
+    const content = body.trim()
+    if (!name || !content) {
+      setFormError('Label and body are required')
+      return
+    }
+
+    setSaving(true)
+    setFormError(null)
+    try {
+      await tasksApi.create({
+        name,
+        content,
+        resourceType,
+        resourceId,
+      })
+      closeDialog()
+      setTab('active')
+      reload()
+    } catch (caught) {
+      setFormError(caught instanceof Error ? caught.message : 'Could not add task')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleArchive(task: Task, archived: boolean) {
+    try {
+      setActionError(null)
+      await tasksApi.setArchived(task.id, archived)
+      reload()
+    } catch (caught) {
+      setActionError(
+        caught instanceof Error
+          ? caught.message
+          : archived
+            ? 'Could not archive task'
+            : 'Could not restore task',
+      )
+    }
+  }
+
+  const tasks = data?.items ?? []
+
+  return (
+    <article className="card tasks-panel">
+      <div className="tasks-header">
+        <h2>Tasks</h2>
+        <button type="button" className="button" onClick={openDialog}>
+          Add task
+        </button>
+      </div>
+      <div className="tabs" role="tablist" aria-label="Tasks">
+        <button
+          type="button"
+          role="tab"
+          id="tasks-tab-active"
+          aria-selected={tab === 'active'}
+          aria-controls="tasks-panel"
+          className={tab === 'active' ? 'tab active' : 'tab'}
+          onClick={() => setTab('active')}
+        >
+          Active
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tasks-tab-archived"
+          aria-selected={tab === 'archived'}
+          aria-controls="tasks-panel"
+          className={tab === 'archived' ? 'tab active' : 'tab'}
+          onClick={() => setTab('archived')}
+        >
+          Archived
+        </button>
+      </div>
+
+      <div
+        id="tasks-panel"
+        role="tabpanel"
+        aria-labelledby={tab === 'active' ? 'tasks-tab-active' : 'tasks-tab-archived'}
+      >
+        {loading ? <StatusBanner tone="info">Loading tasks…</StatusBanner> : null}
+        {error ? <StatusBanner tone="error">{error}</StatusBanner> : null}
+        {actionError ? <StatusBanner tone="error">{actionError}</StatusBanner> : null}
+        {!loading && tasks.length === 0 ? (
+          <p className="muted">
+            {tab === 'active' ? 'No active tasks.' : 'No archived tasks.'}
+          </p>
+        ) : null}
+
+        {tasks.length > 0 ? (
+          <ul className="tasks-list">
+            {tasks.map((task) => (
+              <li key={task.id} className="task-item">
+                <div className="task-item-header">
+                  <h3>{task.name}</h3>
+                  <button
+                    type="button"
+                    className="button secondary small"
+                    onClick={() => void handleArchive(task, tab === 'active')}
+                  >
+                    {tab === 'active' ? 'Archive' : 'Restore'}
+                  </button>
+                </div>
+                <p className="task-body">{task.content}</p>
+                <p className="muted">{formatDate(task.createdAt)}</p>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+
+      <dialog
+        ref={dialogRef}
+        className="task-dialog"
+        aria-labelledby="task-dialog-title"
+        onClose={resetForm}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            closeDialog()
+          }
+        }}
+      >
+        <form className="form-grid tasks-form" onSubmit={(event) => void handleCreate(event)}>
+          <h2 id="task-dialog-title">Add task</h2>
+          <FormField label="Label" htmlFor="task-label" required>
+            <input
+              id="task-label"
+              value={label}
+              onChange={(event) => setLabel(event.target.value)}
+              placeholder="Task label"
+            />
+          </FormField>
+          <FormField label="Body" htmlFor="task-body" required>
+            <textarea
+              id="task-body"
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              placeholder="Task body"
+              rows={4}
+            />
+          </FormField>
+          {formError ? <StatusBanner tone="error">{formError}</StatusBanner> : null}
+          <div className="form-actions">
+            <button type="submit" className="button" disabled={saving}>
+              {saving ? 'Adding…' : 'Add task'}
+            </button>
+            <button
+              type="button"
+              className="button secondary"
+              onClick={closeDialog}
+              disabled={saving}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </article>
+  )
+}
