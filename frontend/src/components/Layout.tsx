@@ -7,7 +7,6 @@ const links = [
   { to: '/leads', label: 'Leads' },
   { to: '/sales-requests', label: 'Sales requests' },
   { to: '/partnership-requests', label: 'Partnership requests' },
-  { to: '/api-keys', label: 'API Keys' },
 ]
 
 export function Layout() {
@@ -34,6 +33,13 @@ export function Layout() {
           ))}
         </nav>
         <nav className="nav nav-footer" aria-label="Help">
+          <NavLink
+            to="/api-keys"
+            className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+            onClick={() => setMenuOpen(false)}
+          >
+            API Keys
+          </NavLink>
           <NavLink
             to="/help"
             className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
