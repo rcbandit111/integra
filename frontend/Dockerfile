@@ -3,7 +3,7 @@
 #   docker build -t integra-frontend .
 #   docker run --rm -p 8081:80 --add-host=host.docker.internal:host-gateway integra-frontend
 #
-# /web requests are proxied to backendUrl from src/config.ts.
+# /web requests are proxied to apiBaseUrl from src/apiBaseUrl.ts.
 
 FROM node:24-alpine AS build
 WORKDIR /app

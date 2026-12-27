@@ -1,4 +1,4 @@
-import { apiUrl } from '../config'
+import { apiUrl } from '../apiBaseUrl'
 
 export class ApiError extends Error {
   status: number

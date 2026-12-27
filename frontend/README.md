@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Set the backend host or origin in `src/config.ts`. All API requests go directly to `backendUrl`. The backend must allow CORS for the frontend origin.
+Set the backend origin in `src/apiBaseUrl.ts`. All API requests go directly to `apiBaseUrl`. The backend must allow CORS for the frontend origin.
 
 ```bash
 npm run build
@@ -37,4 +37,4 @@ docker build -t integra-frontend .
 docker run --rm -p 8081:80 --add-host=host.docker.internal:host-gateway integra-frontend
 ```
 
-The image serves the built app on port `80` and proxies `/web` to `backendUrl` from `src/config.ts`. Override the proxy target with `-e API_UPSTREAM=...` if needed. When the configured host is `localhost`, Docker rewrites it to `host.docker.internal`.
+The image serves the built app on port `80` and proxies `/web` to `apiBaseUrl` from `src/apiBaseUrl.ts`. Override the proxy target with `-e API_UPSTREAM=...` if needed. When the configured host is `localhost`, Docker rewrites it to `host.docker.internal`.

@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 
-const source = readFileSync(new URL('./src/config.ts', import.meta.url), 'utf8')
-const match = source.match(/export const backendUrl = '([^']+)'/)
+const source = readFileSync(new URL('./src/apiBaseUrl.ts', import.meta.url), 'utf8')
+const match = source.match(/export const apiBaseUrl = '([^']+)'/)
 if (!match) {
-  throw new Error('src/config.ts is missing backendUrl')
+  throw new Error('src/apiBaseUrl.ts is missing apiBaseUrl')
 }
 
 const value = match[1].trim().replace(/\/+$/, '')

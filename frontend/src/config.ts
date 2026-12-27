@@ -1,5 +1,7 @@
+import { apiBaseUrl } from './apiBaseUrl.ts'
+
 /** Backend host or origin. Protocol is added when it is missing. */
-export const backendUrl = 'main-integra-peters-workspace.light-cloud.io'
+export const backendUrl = apiBaseUrl
 
 export function resolveBackendUrl(url: string = backendUrl): string {
   const trimmed = url.trim().replace(/\/+$/, '')
@@ -15,7 +17,4 @@ export function resolveBackendUrl(url: string = backendUrl): string {
   return `https://${trimmed}`
 }
 
-export function apiUrl(path: string): string {
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`
-  return `${resolveBackendUrl()}${normalizedPath}`
-}
+export { apiUrl } from './apiBaseUrl.ts'
