@@ -14,7 +14,7 @@
   --success: #1d6b3a;
   --success-soft: #e3f3e8;
   --shadow: 0 16px 40px rgba(28, 25, 21, 0.08);
-  --sans: "Segoe UI", "Helvetica Neue", sans-serif;
+  --sans: Arial, sans-serif;
   color: var(--ink);
   background: var(--bg);
   font: 16px/1.5 var(--sans);
