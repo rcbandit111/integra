@@ -1,13 +1,5 @@
 import { apiUrl } from '../config'
 
-function requestUrl(path: string): string {
-  const absoluteUrl = apiUrl(path)
-  if (new URL(absoluteUrl).origin !== window.location.origin) {
-    return path.startsWith('/') ? path : `/${path}`
-  }
-  return absoluteUrl
-}
-
 export class ApiError extends Error {
   status: number
 
@@ -18,9 +10,24 @@ export class ApiError extends Error {
   }
 }
 
-async function readErrorMessage(response: Response): Promise<string> {
+async function readBody(response: Response): Promise<string> {
+  return response.text()
+}
+
+function parseJson(text: string): unknown {
+  if (!text) {
+    return undefined
+  }
   try {
-    const data: unknown = await response.json()
+    return JSON.parse(text) as unknown
+  } catch {
+    throw new ApiError(0, 'Backend returned a non-JSON response')
+  }
+}
+
+async function readErrorMessage(response: Response, text: string): Promise<string> {
+  try {
+    const data = parseJson(text)
     if (
       data &&
       typeof data === 'object' &&
@@ -29,8 +36,10 @@ async function readErrorMessage(response: Response): Promise<string> {
     ) {
       return data.error
     }
-  } catch {
-    // Response body is empty or not JSON.
+  } catch (caught) {
+    if (caught instanceof ApiError) {
+      return caught.message
+    }
   }
 
   if (response.status === 404) {
@@ -41,7 +50,7 @@ async function readErrorMessage(response: Response): Promise<string> {
 }
 
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(requestUrl(path), {
+  const response = await fetch(apiUrl(path), {
     ...init,
     headers: {
       Accept: 'application/json',
@@ -50,13 +59,15 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
     },
   })
 
+  const text = await readBody(response)
+
   if (!response.ok) {
-    throw new ApiError(response.status, await readErrorMessage(response))
+    throw new ApiError(response.status, await readErrorMessage(response, text))
   }
 
   if (response.status === 204) {
     return undefined as T
   }
 
-  return (await response.json()) as T
+  return parseJson(text) as T
 }

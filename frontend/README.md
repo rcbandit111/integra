@@ -23,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Set the backend host or origin in `src/config.ts`. All API requests go to `backendUrl`. The Vite dev server, preview, and Docker image proxy `/web` to that URL.
+Set the backend host or origin in `src/config.ts`. All API requests go directly to `backendUrl`. The backend must allow CORS for the frontend origin.
 
 ```bash
 npm run build
