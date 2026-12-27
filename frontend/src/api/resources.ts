@@ -1,5 +1,7 @@
 import { apiRequest } from './client'
 import type {
+  ApiKey,
+  ApiKeyPayload,
   Lead,
   LeadPayload,
   ListParams,
@@ -124,6 +126,24 @@ export const partnershipRequestsApi = {
     }),
   remove: (id: number) =>
     apiRequest<void>(`/web/partnership-requests/${id}`, { method: 'DELETE' }),
+}
+
+export const apiKeysApi = {
+  list: (params?: ListParams) =>
+    apiRequest<PageResponse<ApiKey>>(`/web/api-keys${listQuery(params)}`),
+  get: (id: number) => apiRequest<ApiKey>(`/web/api-keys/${id}`),
+  create: (payload: ApiKeyPayload) =>
+    apiRequest<ApiKey>('/web/api-keys', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  update: (id: number, payload: ApiKeyPayload) =>
+    apiRequest<ApiKey>(`/web/api-keys/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  remove: (id: number) =>
+    apiRequest<void>(`/web/api-keys/${id}`, { method: 'DELETE' }),
 }
 
 export const notesApi = {

@@ -12,7 +12,12 @@ export type ListParams = {
   limit?: number
 }
 
-export type NoteResourceType = 'signup' | 'lead' | 'sales-request' | 'partnership-request'
+export type NoteResourceType =
+  | 'signup'
+  | 'lead'
+  | 'sales-request'
+  | 'partnership-request'
+  | 'api-key'
 
 export type Note = {
   id: number
@@ -164,4 +169,21 @@ export type PartnershipRequestPayload = {
   companyName: string
   country: string
   message: string
+}
+
+export type ApiKey = {
+  id: number
+  name: string
+  apiKey: string
+  expireDate: string | null
+  createdAt: string
+  updatedAt: string
+  createdBy: string
+}
+
+export type ApiKeyPayload = {
+  name: string
+  apiKey: string
+  expireDate: string
+  createdBy: string
 }

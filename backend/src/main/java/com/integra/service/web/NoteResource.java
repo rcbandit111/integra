@@ -1,5 +1,6 @@
 package com.integra.service.web;
 
+import com.integra.service.domain.ApiKeyRepository;
 import com.integra.service.domain.LeadRepository;
 import com.integra.service.domain.Note;
 import com.integra.service.domain.NoteRepository;
@@ -23,6 +24,7 @@ public class NoteResource {
     private final LeadRepository leadRepository;
     private final SalesRequestRepository salesRequestRepository;
     private final PartnershipRequestRepository partnershipRequestRepository;
+    private final ApiKeyRepository apiKeyRepository;
 
     @Inject
     public NoteResource(
@@ -30,12 +32,14 @@ public class NoteResource {
             SignupRepository signupRepository,
             LeadRepository leadRepository,
             SalesRequestRepository salesRequestRepository,
-            PartnershipRequestRepository partnershipRequestRepository) {
+            PartnershipRequestRepository partnershipRequestRepository,
+            ApiKeyRepository apiKeyRepository) {
         this.noteRepository = noteRepository;
         this.signupRepository = signupRepository;
         this.leadRepository = leadRepository;
         this.salesRequestRepository = salesRequestRepository;
         this.partnershipRequestRepository = partnershipRequestRepository;
+        this.apiKeyRepository = apiKeyRepository;
     }
 
     @GET
@@ -138,6 +142,7 @@ public class NoteResource {
             case NoteResourceType.SALES_REQUEST -> salesRequestRepository.findById(resourceId).isPresent();
             case NoteResourceType.PARTNERSHIP_REQUEST ->
                     partnershipRequestRepository.findById(resourceId).isPresent();
+            case NoteResourceType.API_KEY -> apiKeyRepository.findById(resourceId).isPresent();
             default -> false;
         };
         if (!exists) {

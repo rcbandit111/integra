@@ -1,5 +1,6 @@
 package com.integra.service.web;
 
+import com.integra.service.domain.ApiKeyRepository;
 import com.integra.service.domain.LeadRepository;
 import com.integra.service.domain.PartnershipRequestRepository;
 import com.integra.service.domain.SalesRequestRepository;
@@ -23,6 +24,7 @@ public class TaskResource {
     private final LeadRepository leadRepository;
     private final SalesRequestRepository salesRequestRepository;
     private final PartnershipRequestRepository partnershipRequestRepository;
+    private final ApiKeyRepository apiKeyRepository;
 
     @Inject
     public TaskResource(
@@ -30,12 +32,14 @@ public class TaskResource {
             SignupRepository signupRepository,
             LeadRepository leadRepository,
             SalesRequestRepository salesRequestRepository,
-            PartnershipRequestRepository partnershipRequestRepository) {
+            PartnershipRequestRepository partnershipRequestRepository,
+            ApiKeyRepository apiKeyRepository) {
         this.taskRepository = taskRepository;
         this.signupRepository = signupRepository;
         this.leadRepository = leadRepository;
         this.salesRequestRepository = salesRequestRepository;
         this.partnershipRequestRepository = partnershipRequestRepository;
+        this.apiKeyRepository = apiKeyRepository;
     }
 
     @GET
@@ -138,6 +142,7 @@ public class TaskResource {
             case TaskResourceType.SALES_REQUEST -> salesRequestRepository.findById(resourceId).isPresent();
             case TaskResourceType.PARTNERSHIP_REQUEST ->
                     partnershipRequestRepository.findById(resourceId).isPresent();
+            case TaskResourceType.API_KEY -> apiKeyRepository.findById(resourceId).isPresent();
             default -> false;
         };
         if (!exists) {

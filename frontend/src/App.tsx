@@ -1,5 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { ApiKeyDetailPage } from './pages/ApiKeyDetailPage'
+import { ApiKeyEditPage } from './pages/ApiKeyEditPage'
+import { ApiKeyNewPage } from './pages/ApiKeyNewPage'
+import { ApiKeysPage } from './pages/ApiKeysPage'
 import { HelpCenterPage } from './pages/HelpCenterPage'
 import { HomePage } from './pages/HomePage'
 import { LeadDetailPage } from './pages/LeadDetailPage'
@@ -46,6 +50,10 @@ export default function App() {
           path="partnership-requests/:id"
           element={<PartnershipRequestDetailPage />}
         />
+        <Route path="api-keys" element={<ApiKeysPage />} />
+        <Route path="api-keys/new" element={<ApiKeyNewPage />} />
+        <Route path="api-keys/:id/edit" element={<ApiKeyEditPage />} />
+        <Route path="api-keys/:id" element={<ApiKeyDetailPage />} />
         <Route path="help" element={<HelpCenterPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

@@ -1,18 +1,25 @@
 import { Link } from 'react-router-dom'
-import { leadsApi, partnershipRequestsApi, salesRequestsApi, signupsApi } from '../api/resources'
+import {
+  apiKeysApi,
+  leadsApi,
+  partnershipRequestsApi,
+  salesRequestsApi,
+  signupsApi,
+} from '../api/resources'
 import { StatusBanner } from '../components/StatusBanner'
 import { useAsync } from '../hooks/useAsync'
 import { formatDate, fullName } from '../utils/format'
 
 export function HomePage() {
   const { data, error, loading, reload } = useAsync(async () => {
-    const [signups, leads, salesRequests, partnershipRequests] = await Promise.all([
+    const [signups, leads, salesRequests, partnershipRequests, apiKeys] = await Promise.all([
       signupsApi.list({ limit: 100 }),
       leadsApi.list({ limit: 100 }),
       salesRequestsApi.list({ limit: 100 }),
       partnershipRequestsApi.list({ limit: 100 }),
+      apiKeysApi.list({ limit: 100 }),
     ])
-    return { signups, leads, salesRequests, partnershipRequests }
+    return { signups, leads, salesRequests, partnershipRequests, apiKeys }
   }, 'overview')
 
   return (
@@ -48,6 +55,10 @@ export function HomePage() {
             <Link className="stat-card" to="/partnership-requests">
               <span>Partnership requests</span>
               <strong>{data.partnershipRequests.total}</strong>
+            </Link>
+            <Link className="stat-card" to="/api-keys">
+              <span>API Keys</span>
+              <strong>{data.apiKeys.total}</strong>
             </Link>
           </div>
 
@@ -116,6 +127,22 @@ export function HomePage() {
                         {request.companyName}
                       </Link>
                       <span>{request.partnerType}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+
+            <article className="card">
+              <h2>Recent API keys</h2>
+              {data.apiKeys.items.length === 0 ? (
+                <p className="muted">No API keys yet.</p>
+              ) : (
+                <ul className="plain-list">
+                  {[...data.apiKeys.items].reverse().slice(0, 5).map((apiKey) => (
+                    <li key={apiKey.id}>
+                      <Link to={`/api-keys/${apiKey.id}`}>{apiKey.name}</Link>
+                      <span>{formatDate(apiKey.createdAt)}</span>
                     </li>
                   ))}
                 </ul>

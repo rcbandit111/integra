@@ -7,6 +7,7 @@ const links = [
   { to: '/leads', label: 'Leads' },
   { to: '/sales-requests', label: 'Sales requests' },
   { to: '/partnership-requests', label: 'Partnership requests' },
+  { to: '/api-keys', label: 'API Keys' },
 ]
 
 export function Layout() {

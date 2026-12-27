@@ -9,6 +9,7 @@ React 19 console for the Integra service `/web` endpoints.
 - `/leads` list of leads; `/leads/new` create form; `/leads/:id/edit` edit form
 - `/sales-requests` list of sales requests; `/sales-requests/new` create form; `/sales-requests/:id/edit` edit form
 - `/partnership-requests` list of partnership requests; `/partnership-requests/new` create form; `/partnership-requests/:id/edit` edit form
+- `/api-keys` list of API keys; `/api-keys/new` create form; `/api-keys/:id/edit` edit form
 - `/help` Help center with console usage notes
 - Detail pages load and display a single record, with Refresh, Edit, and Delete actions
 - Profile pages include a Notes section below the record, with Active and Archived tabs and an Add note dialog for a label and body
