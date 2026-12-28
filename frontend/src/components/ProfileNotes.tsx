@@ -2,7 +2,7 @@ import { type FormEvent, useCallback, useRef, useState } from 'react'
 import { notesApi } from '../api/resources'
 import type { Note, NoteResourceType, NoteStatus } from '../api/types'
 import { useAsync } from '../hooks/useAsync'
-import { formatDate } from '../utils/format'
+import { formatDate, tabLabel } from '../utils/format'
 import { FormField } from './FormField'
 import { StatusBanner } from './StatusBanner'
 
@@ -162,7 +162,7 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
           className={tab === 'Active' ? 'tab active' : 'tab'}
           onClick={() => setTab('Active')}
         >
-          Active({activeCount})
+          {tabLabel('Active', activeCount)}
         </button>
         <button
           type="button"
@@ -173,7 +173,7 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
           className={tab === 'Archived' ? 'tab active' : 'tab'}
           onClick={() => setTab('Archived')}
         >
-          Archived({archivedCount})
+          {tabLabel('Archived', archivedCount)}
         </button>
       </div>
 

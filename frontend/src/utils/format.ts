@@ -45,3 +45,7 @@ export function toDateInput(value: string | null | undefined): string {
   }
   return date.toISOString().slice(0, 10)
 }
+
+export function tabLabel(label: string, count: number): string {
+  return count > 0 ? `${label}(${count})` : label
+}
