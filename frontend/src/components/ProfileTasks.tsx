@@ -1,12 +1,12 @@
 import { type FormEvent, useCallback, useRef, useState } from 'react'
 import { tasksApi } from '../api/resources'
-import type { NoteResourceType, Task } from '../api/types'
+import type { NoteResourceType, Task, TaskStatus } from '../api/types'
 import { useAsync } from '../hooks/useAsync'
 import { formatDate } from '../utils/format'
 import { FormField } from './FormField'
 import { StatusBanner } from './StatusBanner'
 
-type TasksTab = 'active' | 'archived'
+type TasksTab = TaskStatus
 
 type ProfileTasksProps = {
   resourceType: NoteResourceType
@@ -17,7 +17,7 @@ const PAGE_SIZE = 100
 
 export function ProfileTasks({ resourceType, resourceId }: ProfileTasksProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [tab, setTab] = useState<TasksTab>('active')
+  const [tab, setTab] = useState<TasksTab>('Active')
   const [label, setLabel] = useState('')
   const [body, setBody] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
@@ -29,16 +29,52 @@ export function ProfileTasks({ resourceType, resourceId }: ProfileTasksProps) {
       tasksApi.list({
         resourceType,
         resourceId,
-        archived: tab === 'archived',
+        status: tab,
         limit: PAGE_SIZE,
       }),
     [resourceId, resourceType, tab],
+  )
+
+  const loadActiveCount = useCallback(
+    () =>
+      tasksApi.list({
+        resourceType,
+        resourceId,
+        status: 'Active',
+        limit: 1,
+      }),
+    [resourceId, resourceType],
+  )
+
+  const loadArchivedCount = useCallback(
+    () =>
+      tasksApi.list({
+        resourceType,
+        resourceId,
+        status: 'Archived',
+        limit: 1,
+      }),
+    [resourceId, resourceType],
   )
 
   const { data, error, loading, reload } = useAsync(
     loadTasks,
     `tasks-${resourceType}-${resourceId}-${tab}`,
   )
+  const { data: activeCountPage, reload: reloadActiveCount } = useAsync(
+    loadActiveCount,
+    `tasks-active-count-${resourceType}-${resourceId}`,
+  )
+  const { data: archivedCountPage, reload: reloadArchivedCount } = useAsync(
+    loadArchivedCount,
+    `tasks-archived-count-${resourceType}-${resourceId}`,
+  )
+
+  function refreshTasks() {
+    reload()
+    reloadActiveCount()
+    reloadArchivedCount()
+  }
 
   function resetForm() {
     setLabel('')
@@ -75,8 +111,8 @@ export function ProfileTasks({ resourceType, resourceId }: ProfileTasksProps) {
         resourceId,
       })
       closeDialog()
-      setTab('active')
-      reload()
+      setTab('Active')
+      refreshTasks()
     } catch (caught) {
       setFormError(caught instanceof Error ? caught.message : 'Could not add task')
     } finally {
@@ -84,16 +120,16 @@ export function ProfileTasks({ resourceType, resourceId }: ProfileTasksProps) {
     }
   }
 
-  async function handleArchive(task: Task, archived: boolean) {
+  async function handleSetStatus(task: Task, status: TaskStatus) {
     try {
       setActionError(null)
-      await tasksApi.setArchived(task.id, archived)
-      reload()
+      await tasksApi.setStatus(task.id, status)
+      refreshTasks()
     } catch (caught) {
       setActionError(
         caught instanceof Error
           ? caught.message
-          : archived
+          : status === 'Archived'
             ? 'Could not archive task'
             : 'Could not restore task',
       )
@@ -101,6 +137,12 @@ export function ProfileTasks({ resourceType, resourceId }: ProfileTasksProps) {
   }
 
   const tasks = data?.items ?? []
+  const activeCount =
+    tab === 'Active' ? (data?.total ?? activeCountPage?.total ?? 0) : (activeCountPage?.total ?? 0)
+  const archivedCount =
+    tab === 'Archived'
+      ? (data?.total ?? archivedCountPage?.total ?? 0)
+      : (archivedCountPage?.total ?? 0)
 
   return (
     <article className="card tasks-panel">
@@ -115,37 +157,37 @@ export function ProfileTasks({ resourceType, resourceId }: ProfileTasksProps) {
           type="button"
           role="tab"
           id="tasks-tab-active"
-          aria-selected={tab === 'active'}
+          aria-selected={tab === 'Active'}
           aria-controls="tasks-panel"
-          className={tab === 'active' ? 'tab active' : 'tab'}
-          onClick={() => setTab('active')}
+          className={tab === 'Active' ? 'tab active' : 'tab'}
+          onClick={() => setTab('Active')}
         >
-          Active
+          Active({activeCount})
         </button>
         <button
           type="button"
           role="tab"
           id="tasks-tab-archived"
-          aria-selected={tab === 'archived'}
+          aria-selected={tab === 'Archived'}
           aria-controls="tasks-panel"
-          className={tab === 'archived' ? 'tab active' : 'tab'}
-          onClick={() => setTab('archived')}
+          className={tab === 'Archived' ? 'tab active' : 'tab'}
+          onClick={() => setTab('Archived')}
         >
-          Archived
+          Archived({archivedCount})
         </button>
       </div>
 
       <div
         id="tasks-panel"
         role="tabpanel"
-        aria-labelledby={tab === 'active' ? 'tasks-tab-active' : 'tasks-tab-archived'}
+        aria-labelledby={tab === 'Active' ? 'tasks-tab-active' : 'tasks-tab-archived'}
       >
         {loading ? <StatusBanner tone="info">Loading tasks…</StatusBanner> : null}
         {error ? <StatusBanner tone="error">{error}</StatusBanner> : null}
         {actionError ? <StatusBanner tone="error">{actionError}</StatusBanner> : null}
         {!loading && tasks.length === 0 ? (
           <p className="muted">
-            {tab === 'active' ? 'No active tasks.' : 'No archived tasks.'}
+            {tab === 'Active' ? 'No active tasks.' : 'No archived tasks.'}
           </p>
         ) : null}
 
@@ -158,9 +200,11 @@ export function ProfileTasks({ resourceType, resourceId }: ProfileTasksProps) {
                   <button
                     type="button"
                     className="button secondary small"
-                    onClick={() => void handleArchive(task, tab === 'active')}
+                    onClick={() =>
+                      void handleSetStatus(task, tab === 'Active' ? 'Archived' : 'Active')
+                    }
                   >
-                    {tab === 'active' ? 'Archive' : 'Restore'}
+                    {tab === 'Active' ? 'Archive' : 'Restore'}
                   </button>
                 </div>
                 <p className="task-body">{task.content}</p>

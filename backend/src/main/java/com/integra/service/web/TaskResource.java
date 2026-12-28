@@ -7,6 +7,7 @@ import com.integra.service.domain.SalesRequestRepository;
 import com.integra.service.domain.SignupRepository;
 import com.integra.service.domain.Task;
 import com.integra.service.domain.TaskRepository;
+import com.integra.service.domain.TaskStatus;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -50,12 +51,13 @@ public class TaskResource {
             @QueryParam("limit") Integer limit,
             @QueryParam("resource_type") String resourceType,
             @QueryParam("resource_id") Long resourceId,
-            @QueryParam("archived") Boolean archived) {
+            @QueryParam("status") String status) {
         var criteria = ListQuery.parse(name, createdAt, offset, limit);
         String resolvedType = resolveListResourceType(resourceType, resourceId);
+        TaskStatus resolvedStatus = resolveListStatus(status);
         return new PageResponse<>(
-                taskRepository.search(criteria, resolvedType, resourceId, archived),
-                taskRepository.count(criteria, resolvedType, resourceId, archived),
+                taskRepository.search(criteria, resolvedType, resourceId, resolvedStatus),
+                taskRepository.count(criteria, resolvedType, resourceId, resolvedStatus),
                 criteria.offset(),
                 criteria.limit());
     }
@@ -108,12 +110,13 @@ public class TaskResource {
     }
 
     @PUT
-    @Path("/{id}/archived")
-    public Task setArchived(@PathParam("id") Long id, TaskArchiveRequest body) {
-        if (body == null || body.archived() == null) {
-            throw new IllegalArgumentException("archived is required");
+    @Path("/{id}/status")
+    public Task setStatus(@PathParam("id") Long id, TaskStatusRequest body) {
+        if (body == null) {
+            throw new IllegalArgumentException("request body is required");
         }
-        return taskRepository.setArchived(id, body.archived())
+        TaskStatus status = TaskStatus.parse(body.status());
+        return taskRepository.setStatus(id, status)
                 .orElseThrow(NotFoundException::new);
     }
 
@@ -133,6 +136,13 @@ public class TaskResource {
             throw new IllegalArgumentException("resource_type and resource_id must be provided together");
         }
         return hasType ? TaskResourceType.parse(resourceType) : null;
+    }
+
+    private static TaskStatus resolveListStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return null;
+        }
+        return TaskStatus.parse(status);
     }
 
     private void requireParent(String resourceType, Long resourceId) {

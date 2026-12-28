@@ -46,6 +46,17 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
     [resourceId, resourceType],
   )
 
+  const loadArchivedCount = useCallback(
+    () =>
+      notesApi.list({
+        resourceType,
+        resourceId,
+        status: 'Archived',
+        limit: 1,
+      }),
+    [resourceId, resourceType],
+  )
+
   const { data, error, loading, reload } = useAsync(
     loadNotes,
     `notes-${resourceType}-${resourceId}-${tab}`,
@@ -54,10 +65,15 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
     loadActiveCount,
     `notes-active-count-${resourceType}-${resourceId}`,
   )
+  const { data: archivedCountPage, reload: reloadArchivedCount } = useAsync(
+    loadArchivedCount,
+    `notes-archived-count-${resourceType}-${resourceId}`,
+  )
 
   function refreshNotes() {
     reload()
     reloadActiveCount()
+    reloadArchivedCount()
   }
 
   function resetForm() {
@@ -123,6 +139,10 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
   const notes = data?.items ?? []
   const activeCount =
     tab === 'Active' ? (data?.total ?? activeCountPage?.total ?? 0) : (activeCountPage?.total ?? 0)
+  const archivedCount =
+    tab === 'Archived'
+      ? (data?.total ?? archivedCountPage?.total ?? 0)
+      : (archivedCountPage?.total ?? 0)
 
   return (
     <article className="card notes-panel">
@@ -153,7 +173,7 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
           className={tab === 'Archived' ? 'tab active' : 'tab'}
           onClick={() => setTab('Archived')}
         >
-          Archived
+          Archived({archivedCount})
         </button>
       </div>
 

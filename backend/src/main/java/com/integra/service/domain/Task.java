@@ -11,5 +11,5 @@ public record Task(
         String createdBy,
         String resourceType,
         Long resourceId,
-        boolean archived) {
+        TaskStatus status) {
 }

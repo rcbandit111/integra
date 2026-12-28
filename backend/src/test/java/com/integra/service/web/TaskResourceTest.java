@@ -39,7 +39,7 @@ class TaskResourceTest {
                 .body("createdBy", is("Ada"))
                 .body("resourceType", is("signup"))
                 .body("resourceId", is(signupId))
-                .body("archived", is(false))
+                .body("status", is("Active"))
                 .body("createdAt", notNullValue())
                 .body("updatedAt", notNullValue())
                 .extract();
@@ -52,7 +52,8 @@ class TaskResourceTest {
                 .then()
                 .statusCode(200)
                 .body("id", is(id))
-                .body("name", is(unique));
+                .body("name", is(unique))
+                .body("status", is("Active"));
 
         given()
                 .contentType(ContentType.JSON)
@@ -71,12 +72,13 @@ class TaskResourceTest {
                 .body("content", is("Updated task"))
                 .body("createdBy", is("Ada Lovelace"))
                 .body("createdAt", is(createdAt))
-                .body("updatedAt", notNullValue());
+                .body("updatedAt", notNullValue())
+                .body("status", is("Active"));
 
         given()
                 .queryParam("resource_type", "signup")
                 .queryParam("resource_id", signupId)
-                .queryParam("archived", false)
+                .queryParam("status", "Active")
                 .when().get("/web/tasks")
                 .then()
                 .statusCode(200)
@@ -97,7 +99,7 @@ class TaskResourceTest {
     }
 
     @Test
-    void listSupportsNameCreatedAtSearchLazyLoadingAndArchive() {
+    void listSupportsNameCreatedAtSearchLazyLoadingAndStatus() {
         int signupId = createSignup();
         String unique = "TaskSearch" + System.nanoTime();
         int id = given()
@@ -114,6 +116,7 @@ class TaskResourceTest {
                 .then()
                 .statusCode(201)
                 .body("createdBy", is("Integra"))
+                .body("status", is("Active"))
                 .extract()
                 .path("id");
 
@@ -128,13 +131,14 @@ class TaskResourceTest {
                 .queryParam("name", unique)
                 .queryParam("resource_type", "signup")
                 .queryParam("resource_id", signupId)
-                .queryParam("archived", false)
+                .queryParam("status", "Active")
                 .when().get("/web/tasks")
                 .then()
                 .statusCode(200)
                 .body("total", is(1))
                 .body("items.size()", is(1))
-                .body("items[0].name", is(unique));
+                .body("items[0].name", is(unique))
+                .body("items[0].status", is("Active"));
 
         given()
                 .queryParam("name", unique)
@@ -169,30 +173,39 @@ class TaskResourceTest {
         given()
                 .contentType(ContentType.JSON)
                 .body("""
-                        { "archived": true }
+                        { "status": "Archived" }
                         """)
-                .when().put("/web/tasks/{id}/archived", id)
+                .when().put("/web/tasks/{id}/status", id)
                 .then()
                 .statusCode(200)
-                .body("archived", is(true));
+                .body("status", is("Archived"));
 
         given()
                 .queryParam("resource_type", "signup")
                 .queryParam("resource_id", signupId)
-                .queryParam("archived", false)
+                .queryParam("status", "Active")
                 .when().get("/web/tasks")
                 .then()
                 .statusCode(200)
-                .body("items.name", not(hasItem(unique)));
+                .body("items.name", not(hasItem(unique)))
+                .body("total", is(0));
 
         given()
                 .queryParam("resource_type", "signup")
                 .queryParam("resource_id", signupId)
-                .queryParam("archived", true)
+                .queryParam("status", "Archived")
                 .when().get("/web/tasks")
                 .then()
                 .statusCode(200)
-                .body("items.name", hasItem(unique));
+                .body("items.name", hasItem(unique))
+                .body("total", is(1));
+
+        given()
+                .queryParam("status", "invalid")
+                .when().get("/web/tasks")
+                .then()
+                .statusCode(400)
+                .body("error", is("status must be Active or Archived"));
 
         given()
                 .queryParam("created_at", "not-a-date")

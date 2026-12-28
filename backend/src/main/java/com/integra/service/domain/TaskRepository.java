@@ -14,7 +14,9 @@ import jakarta.transaction.Transactional;
 
 import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.Field;
 import org.jooq.impl.DSL;
+import org.jooq.impl.SQLDataType;
 
 @ApplicationScoped
 public class TaskRepository {
@@ -36,9 +38,9 @@ public class TaskRepository {
             ListCriteria criteria,
             String resourceType,
             Long resourceId,
-            Boolean archived) {
+            TaskStatus status) {
         return dsl.selectFrom(TASKS)
-                .where(taskCondition(criteria, resourceType, resourceId, archived))
+                .where(taskCondition(criteria, resourceType, resourceId, status))
                 .orderBy(TASKS.ID.asc())
                 .offset(criteria.offset())
                 .limit(criteria.limit())
@@ -49,8 +51,8 @@ public class TaskRepository {
             ListCriteria criteria,
             String resourceType,
             Long resourceId,
-            Boolean archived) {
-        return dsl.fetchCount(TASKS, taskCondition(criteria, resourceType, resourceId, archived));
+            TaskStatus status) {
+        return dsl.fetchCount(TASKS, taskCondition(criteria, resourceType, resourceId, status));
     }
 
     public Optional<Task> findById(Long id) {
@@ -75,7 +77,7 @@ public class TaskRepository {
                 .set(TASKS.CREATED_BY, createdBy)
                 .set(TASKS.RESOURCE_TYPE, resourceType)
                 .set(TASKS.RESOURCE_ID, resourceId)
-                .set(TASKS.ARCHIVED, false)
+                .set(TASKS.STATUS, taskStatus(TaskStatus.Active))
                 .returningResult(
                         TASKS.ID,
                         TASKS.NAME,
@@ -85,7 +87,7 @@ public class TaskRepository {
                         TASKS.CREATED_BY,
                         TASKS.RESOURCE_TYPE,
                         TASKS.RESOURCE_ID,
-                        TASKS.ARCHIVED)
+                        TASKS.STATUS)
                 .fetchSingle(this::toTask);
     }
 
@@ -107,15 +109,15 @@ public class TaskRepository {
                         TASKS.CREATED_BY,
                         TASKS.RESOURCE_TYPE,
                         TASKS.RESOURCE_ID,
-                        TASKS.ARCHIVED)
+                        TASKS.STATUS)
                 .fetchOptional(this::toTask);
     }
 
     @Transactional
-    public Optional<Task> setArchived(Long id, boolean archived) {
+    public Optional<Task> setStatus(Long id, TaskStatus status) {
         OffsetDateTime updatedAt = Instant.now().atOffset(ZoneOffset.UTC);
         return dsl.update(TASKS)
-                .set(TASKS.ARCHIVED, archived)
+                .set(TASKS.STATUS, taskStatus(status))
                 .set(TASKS.UPDATED_AT, updatedAt)
                 .where(TASKS.ID.eq(id))
                 .returningResult(
@@ -127,7 +129,7 @@ public class TaskRepository {
                         TASKS.CREATED_BY,
                         TASKS.RESOURCE_TYPE,
                         TASKS.RESOURCE_ID,
-                        TASKS.ARCHIVED)
+                        TASKS.STATUS)
                 .fetchOptional(this::toTask);
     }
 
@@ -140,7 +142,7 @@ public class TaskRepository {
             ListCriteria criteria,
             String resourceType,
             Long resourceId,
-            Boolean archived) {
+            TaskStatus status) {
         Condition condition = DSL.noCondition();
         if (criteria.name() != null) {
             String pattern = SignupRepository.containsPattern(criteria.name());
@@ -158,14 +160,17 @@ public class TaskRepository {
         if (resourceId != null) {
             condition = condition.and(TASKS.RESOURCE_ID.eq(resourceId));
         }
-        if (archived != null) {
-            condition = condition.and(TASKS.ARCHIVED.eq(archived));
+        if (status != null) {
+            condition = condition.and(TASKS.STATUS.eq(taskStatus(status)));
         }
         return condition;
     }
 
+    private static Field<String> taskStatus(TaskStatus status) {
+        return DSL.field("{0}::task_status", SQLDataType.VARCHAR(16), DSL.val(status.name()));
+    }
+
     private Task toTask(org.jooq.Record record) {
-        Boolean archived = record.get(TASKS.ARCHIVED);
         return new Task(
                 record.get(TASKS.ID),
                 record.get(TASKS.NAME),
@@ -175,7 +180,7 @@ public class TaskRepository {
                 record.get(TASKS.CREATED_BY),
                 record.get(TASKS.RESOURCE_TYPE),
                 record.get(TASKS.RESOURCE_ID),
-                archived != null && archived);
+                TaskStatus.parse(record.get(TASKS.STATUS)));
     }
 
     private static Instant toInstant(OffsetDateTime value) {

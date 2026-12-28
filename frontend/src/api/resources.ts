@@ -13,6 +13,7 @@ import type {
   Task,
   TaskListParams,
   TaskPayload,
+  TaskStatus,
   PartnershipRequest,
   PartnershipRequestPayload,
   SalesRequest,
@@ -62,8 +63,8 @@ function taskListQuery(params: TaskListParams = {}): string {
   if (params.resourceId != null) {
     search.set('resource_id', String(params.resourceId))
   }
-  if (params.archived != null) {
-    search.set('archived', String(params.archived))
+  if (params.status) {
+    search.set('status', params.status)
   }
   const query = search.toString()
   return query ? `?${query}` : ''
@@ -185,9 +186,9 @@ export const tasksApi = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  setArchived: (id: number, archived: boolean) =>
-    apiRequest<Task>(`/web/tasks/${id}/archived`, {
+  setStatus: (id: number, status: TaskStatus) =>
+    apiRequest<Task>(`/web/tasks/${id}/status`, {
       method: 'PUT',
-      body: JSON.stringify({ archived }),
+      body: JSON.stringify({ status }),
     }),
 }

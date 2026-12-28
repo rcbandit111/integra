@@ -47,6 +47,8 @@ export type NoteListParams = ListParams & {
   status?: NoteStatus
 }
 
+export type TaskStatus = 'Active' | 'Archived'
+
 export type Task = {
   id: number
   name: string
@@ -56,7 +58,7 @@ export type Task = {
   createdBy: string
   resourceType: NoteResourceType | null
   resourceId: number | null
-  archived: boolean
+  status: TaskStatus
 }
 
 export type TaskPayload = {
@@ -70,7 +72,7 @@ export type TaskPayload = {
 export type TaskListParams = ListParams & {
   resourceType?: NoteResourceType
   resourceId?: number
-  archived?: boolean
+  status?: TaskStatus
 }
 
 export type Signup = {
