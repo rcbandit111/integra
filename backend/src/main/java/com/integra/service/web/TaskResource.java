@@ -10,11 +10,13 @@ import com.integra.service.domain.SignupRepository;
 import com.integra.service.domain.Task;
 import com.integra.service.domain.TaskRepository;
 import com.integra.service.domain.TaskStatus;
+import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+@Authenticated
 @Path("/web/tasks")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

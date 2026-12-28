@@ -1,5 +1,8 @@
 /** Origin used for every Integra API request. */
 export const apiBaseUrl = 'https://api-keys-integra-be-peters-workspace.light-cloud.io'
+export const VITE_AUTH0_DOMAIN = 'dev-vgks58ioiihje82h.us.auth0.com'
+export const VITE_AUTH0_CLIENT_ID = 'SO3weCwVrHnaCVeU86kfoCHWirsL5PKd'
+export const VITE_AUTH0_AUDIENCE = 'https://main-integra-be-peters-workspace.light-cloud.io'
 
 export function apiUrl(path: string): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`

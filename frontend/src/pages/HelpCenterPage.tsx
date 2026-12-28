@@ -65,6 +65,14 @@ export function HelpCenterPage() {
           reloads those numbers from the Integra web API.
         </p>
       </article>
+
+      <article className="card">
+        <h2>Sign-in</h2>
+        <p>
+          The console uses Auth0. Log in from the sign-in screen; your access token is sent as a
+          Bearer header on every API request. Use Log out in the sidebar to end the session.
+        </p>
+      </article>
     </section>
   )
 }

@@ -10,11 +10,13 @@ import com.integra.service.domain.NoteStatus;
 import com.integra.service.domain.PartnershipRequestRepository;
 import com.integra.service.domain.SalesRequestRepository;
 import com.integra.service.domain.SignupRepository;
+import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+@Authenticated
 @Path("/web/notes")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

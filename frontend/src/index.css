@@ -104,6 +104,57 @@ h2 {
   padding-top: 1.5rem;
 }
 
+.auth-user {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.auth-user-name {
+  padding: 0 0.85rem;
+  font-size: 0.85rem;
+  color: #cfc6b8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-logout {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.auth-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background:
+    radial-gradient(circle at top left, rgba(15, 110, 86, 0.12), transparent 40%),
+    var(--bg);
+}
+
+.auth-card {
+  width: min(100%, 28rem);
+  padding: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 1rem;
+}
+
+.auth-card .button {
+  justify-self: start;
+}
+
 .nav-link {
   color: #efe8dc;
   text-decoration: none;

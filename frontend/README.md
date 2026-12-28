@@ -17,6 +17,18 @@ React 19 console for the Integra service `/web` endpoints.
 - Profile pages include a Notes section below the record, with Active and Archived tabs and an Add note dialog for a label and body
 - Profile pages include a Tasks section below Notes, with Active and Archived tabs and an Add task dialog for a label and body
 
+## Auth0
+
+The console requires Auth0 login. Set these in `src/apiBaseUrl.ts`:
+
+- `VITE_AUTH0_DOMAIN` — Auth0 tenant domain
+- `VITE_AUTH0_CLIENT_ID` — SPA application client ID
+- `VITE_AUTH0_AUDIENCE` — Auth0 API identifier (must match the backend OIDC audience)
+
+In Auth0, create a **Single Page Application** and an **API**. Allow callback, logout, and web
+origins for the Vite origin (for example `http://127.0.0.1:5173`). Enable **Refresh Token Rotation**
+on the SPA. API requests send `Authorization: Bearer <access_token>`.
+
 ## Run
 
 Start the backend on port `8080`, then:
@@ -25,6 +37,7 @@ Start the backend on port `8080`, then:
 npm install
 npm run dev
 ```
+
 
 Set the backend origin in `src/apiBaseUrl.ts`. All API requests go directly to `apiBaseUrl`. The backend must allow CORS for the frontend origin.
 

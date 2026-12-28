@@ -1,3 +1,4 @@
+import { getAccessToken } from '../auth/accessToken'
 import { apiUrl } from '../apiBaseUrl'
 
 export class ApiError extends Error {
@@ -42,6 +43,14 @@ async function readErrorMessage(response: Response, text: string): Promise<strin
     }
   }
 
+  if (response.status === 401) {
+    return 'Not authenticated'
+  }
+
+  if (response.status === 403) {
+    return 'Not authorized'
+  }
+
   if (response.status === 404) {
     return 'Record not found'
   }
@@ -50,13 +59,30 @@ async function readErrorMessage(response: Response, text: string): Promise<strin
 }
 
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers)
+  if (!headers.has('Accept')) {
+    headers.set('Accept', 'application/json')
+  }
+  if (init?.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
+
+  if (!headers.has('Authorization')) {
+    try {
+      const token = await getAccessToken()
+      if (token) {
+        headers.set('Authorization', `Bearer ${token}`)
+      }
+    } catch (caught) {
+      const message =
+        caught instanceof Error ? caught.message : 'Could not get Auth0 access token'
+      throw new ApiError(401, message)
+    }
+  }
+
   const response = await fetch(apiUrl(path), {
     ...init,
-    headers: {
-      Accept: 'application/json',
-      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-      ...init?.headers,
-    },
+    headers,
   })
 
   const text = await readBody(response)

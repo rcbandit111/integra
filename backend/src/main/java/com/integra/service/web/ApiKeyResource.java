@@ -2,6 +2,7 @@ package com.integra.service.web;
 
 import com.integra.service.domain.ApiKey;
 import com.integra.service.domain.ApiKeyRepository;
+import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
@@ -17,6 +18,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
 import java.util.HexFormat;
 
+@Authenticated
 @Path("/web/api-keys")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)

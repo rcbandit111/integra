@@ -1,3 +1,4 @@
+import { useAuth0 } from '@auth0/auth0-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useState } from 'react'
 
@@ -13,6 +14,7 @@ const links = [
 
 export function Layout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const { user, logout } = useAuth0()
 
   return (
     <div className="app-shell">
@@ -49,6 +51,22 @@ export function Layout() {
           >
             Help center
           </NavLink>
+          <div className="auth-user">
+            <span className="auth-user-name" title={user?.email ?? undefined}>
+              {user?.name ?? user?.email ?? 'Signed in'}
+            </span>
+            <button
+              type="button"
+              className="nav-link auth-logout"
+              onClick={() =>
+                logout({
+                  logoutParams: { returnTo: window.location.origin },
+                })
+              }
+            >
+              Log out
+            </button>
+          </div>
         </nav>
       </aside>
 
