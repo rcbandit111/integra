@@ -13,9 +13,9 @@ export function HelpCenterPage() {
       <article className="card">
         <h2>Records</h2>
         <p>
-          Use the menu to open Signups, Leads, Sales requests, Partnership requests, or API Keys.
-          Each list has a Search dropdown, a New button for the create form, and View, Edit, and
-          Delete on every row.
+          Use the menu to open Signups, Leads, Clients, Onboarding, Sales requests, Partnership
+          requests, or API Keys. Each list has a Search dropdown, a New button for the create form,
+          and View, Edit, and Delete on every row.
         </p>
         <ul className="help-list">
           <li>
@@ -25,6 +25,14 @@ export function HelpCenterPage() {
           <li>
             <Link to="/leads">Leads</Link>
             <span>Lead records from `/web/leads`</span>
+          </li>
+          <li>
+            <Link to="/clients">Clients</Link>
+            <span>Client records from `/web/clients`</span>
+          </li>
+          <li>
+            <Link to="/onboardings">Onboarding</Link>
+            <span>Onboarding records from `/web/onboardings`</span>
           </li>
           <li>
             <Link to="/sales-requests">Sales requests</Link>

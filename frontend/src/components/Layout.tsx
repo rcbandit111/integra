@@ -5,6 +5,8 @@ const links = [
   { to: '/', label: 'Overview', end: true },
   { to: '/signups', label: 'Signups' },
   { to: '/leads', label: 'Leads' },
+  { to: '/clients', label: 'Clients' },
+  { to: '/onboardings', label: 'Onboarding' },
   { to: '/sales-requests', label: 'Sales requests' },
   { to: '/partnership-requests', label: 'Partnership requests' },
 ]

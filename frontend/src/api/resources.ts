@@ -2,8 +2,12 @@ import { apiRequest } from './client'
 import type {
   ApiKey,
   ApiKeyPayload,
+  Client,
+  ClientPayload,
   Lead,
   LeadPayload,
+  Onboarding,
+  OnboardingPayload,
   ListParams,
   Note,
   NoteListParams,
@@ -104,6 +108,42 @@ export const leadsApi = {
     }),
   remove: (id: number) =>
     apiRequest<void>(`/web/leads/${id}`, { method: 'DELETE' }),
+}
+
+export const clientsApi = {
+  list: (params?: ListParams) =>
+    apiRequest<PageResponse<Client>>(`/web/clients${listQuery(params)}`),
+  get: (id: number) => apiRequest<Client>(`/web/clients/${id}`),
+  create: (payload: ClientPayload) =>
+    apiRequest<Client>('/web/clients', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  update: (id: number, payload: ClientPayload) =>
+    apiRequest<Client>(`/web/clients/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  remove: (id: number) =>
+    apiRequest<void>(`/web/clients/${id}`, { method: 'DELETE' }),
+}
+
+export const onboardingsApi = {
+  list: (params?: ListParams) =>
+    apiRequest<PageResponse<Onboarding>>(`/web/onboardings${listQuery(params)}`),
+  get: (id: number) => apiRequest<Onboarding>(`/web/onboardings/${id}`),
+  create: (payload: OnboardingPayload) =>
+    apiRequest<Onboarding>('/web/onboardings', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  update: (id: number, payload: OnboardingPayload) =>
+    apiRequest<Onboarding>(`/web/onboardings/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  remove: (id: number) =>
+    apiRequest<void>(`/web/onboardings/${id}`, { method: 'DELETE' }),
 }
 
 export const salesRequestsApi = {

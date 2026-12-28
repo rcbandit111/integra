@@ -7,6 +7,8 @@ React 19 console for the Integra service `/web` endpoints.
 - `/` overview with live counts
 - `/signups` list of signups; `/signups/new` create form; `/signups/:id/edit` edit form
 - `/leads` list of leads; `/leads/new` create form; `/leads/:id/edit` edit form
+- `/clients` list of clients; `/clients/new` create form; `/clients/:id/edit` edit form
+- `/onboardings` list of onboarding records; `/onboardings/new` create form; `/onboardings/:id/edit` edit form
 - `/sales-requests` list of sales requests; `/sales-requests/new` create form; `/sales-requests/:id/edit` edit form
 - `/partnership-requests` list of partnership requests; `/partnership-requests/new` create form; `/partnership-requests/:id/edit` edit form
 - `/api-keys` list of API keys; `/api-keys/new` create form; `/api-keys/:id/edit` edit form

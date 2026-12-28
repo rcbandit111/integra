@@ -1,7 +1,9 @@
 package com.integra.service.web;
 
 import com.integra.service.domain.ApiKeyRepository;
+import com.integra.service.domain.ClientRepository;
 import com.integra.service.domain.LeadRepository;
+import com.integra.service.domain.OnboardingRepository;
 import com.integra.service.domain.Note;
 import com.integra.service.domain.NoteRepository;
 import com.integra.service.domain.NoteStatus;
@@ -23,6 +25,8 @@ public class NoteResource {
     private final NoteRepository noteRepository;
     private final SignupRepository signupRepository;
     private final LeadRepository leadRepository;
+    private final ClientRepository clientRepository;
+    private final OnboardingRepository onboardingRepository;
     private final SalesRequestRepository salesRequestRepository;
     private final PartnershipRequestRepository partnershipRequestRepository;
     private final ApiKeyRepository apiKeyRepository;
@@ -32,12 +36,16 @@ public class NoteResource {
             NoteRepository noteRepository,
             SignupRepository signupRepository,
             LeadRepository leadRepository,
+            ClientRepository clientRepository,
+            OnboardingRepository onboardingRepository,
             SalesRequestRepository salesRequestRepository,
             PartnershipRequestRepository partnershipRequestRepository,
             ApiKeyRepository apiKeyRepository) {
         this.noteRepository = noteRepository;
         this.signupRepository = signupRepository;
         this.leadRepository = leadRepository;
+        this.clientRepository = clientRepository;
+        this.onboardingRepository = onboardingRepository;
         this.salesRequestRepository = salesRequestRepository;
         this.partnershipRequestRepository = partnershipRequestRepository;
         this.apiKeyRepository = apiKeyRepository;
@@ -149,6 +157,8 @@ public class NoteResource {
         boolean exists = switch (resourceType) {
             case NoteResourceType.SIGNUP -> signupRepository.findById(resourceId).isPresent();
             case NoteResourceType.LEAD -> leadRepository.findById(resourceId).isPresent();
+            case NoteResourceType.CLIENT -> clientRepository.findById(resourceId).isPresent();
+            case NoteResourceType.ONBOARDING -> onboardingRepository.findById(resourceId).isPresent();
             case NoteResourceType.SALES_REQUEST -> salesRequestRepository.findById(resourceId).isPresent();
             case NoteResourceType.PARTNERSHIP_REQUEST ->
                     partnershipRequestRepository.findById(resourceId).isPresent();

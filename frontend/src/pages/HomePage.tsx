@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import {
   apiKeysApi,
+  clientsApi,
   leadsApi,
+  onboardingsApi,
   partnershipRequestsApi,
   salesRequestsApi,
   signupsApi,
@@ -12,14 +14,25 @@ import { formatDate, fullName } from '../utils/format'
 
 export function HomePage() {
   const { data, error, loading, reload } = useAsync(async () => {
-    const [signups, leads, salesRequests, partnershipRequests, apiKeys] = await Promise.all([
-      signupsApi.list({ limit: 100 }),
-      leadsApi.list({ limit: 100 }),
-      salesRequestsApi.list({ limit: 100 }),
-      partnershipRequestsApi.list({ limit: 100 }),
-      apiKeysApi.list({ limit: 100 }),
-    ])
-    return { signups, leads, salesRequests, partnershipRequests, apiKeys }
+    const [signups, leads, clients, onboardings, salesRequests, partnershipRequests, apiKeys] =
+      await Promise.all([
+        signupsApi.list({ limit: 100 }),
+        leadsApi.list({ limit: 100 }),
+        clientsApi.list({ limit: 100 }),
+        onboardingsApi.list({ limit: 100 }),
+        salesRequestsApi.list({ limit: 100 }),
+        partnershipRequestsApi.list({ limit: 100 }),
+        apiKeysApi.list({ limit: 100 }),
+      ])
+    return {
+      signups,
+      leads,
+      clients,
+      onboardings,
+      salesRequests,
+      partnershipRequests,
+      apiKeys,
+    }
   }, 'overview')
 
   return (
@@ -47,6 +60,14 @@ export function HomePage() {
             <Link className="stat-card" to="/leads">
               <span>Leads</span>
               <strong>{data.leads.total}</strong>
+            </Link>
+            <Link className="stat-card" to="/clients">
+              <span>Clients</span>
+              <strong>{data.clients.total}</strong>
+            </Link>
+            <Link className="stat-card" to="/onboardings">
+              <span>Onboarding</span>
+              <strong>{data.onboardings.total}</strong>
             </Link>
             <Link className="stat-card" to="/sales-requests">
               <span>Sales requests</span>
@@ -93,6 +114,42 @@ export function HomePage() {
                         {fullName(lead.firstName, lead.lastName)}
                       </Link>
                       <span>{lead.email}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+
+            <article className="card">
+              <h2>Recent clients</h2>
+              {data.clients.items.length === 0 ? (
+                <p className="muted">No clients yet.</p>
+              ) : (
+                <ul className="plain-list">
+                  {[...data.clients.items].reverse().slice(0, 5).map((client) => (
+                    <li key={client.id}>
+                      <Link to={`/clients/${client.id}`}>
+                        {fullName(client.firstName, client.lastName)}
+                      </Link>
+                      <span>{client.email}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+
+            <article className="card">
+              <h2>Recent onboarding</h2>
+              {data.onboardings.items.length === 0 ? (
+                <p className="muted">No onboarding records yet.</p>
+              ) : (
+                <ul className="plain-list">
+                  {[...data.onboardings.items].reverse().slice(0, 5).map((onboarding) => (
+                    <li key={onboarding.id}>
+                      <Link to={`/onboardings/${onboarding.id}`}>
+                        {fullName(onboarding.firstName, onboarding.lastName)}
+                      </Link>
+                      <span>{onboarding.email}</span>
                     </li>
                   ))}
                 </ul>

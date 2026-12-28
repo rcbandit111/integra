@@ -15,6 +15,8 @@ export type ListParams = {
 export type NoteResourceType =
   | 'signup'
   | 'lead'
+  | 'client'
+  | 'onboarding'
   | 'sales-request'
   | 'partnership-request'
   | 'api-key'
@@ -112,6 +114,54 @@ export type Lead = {
 }
 
 export type LeadPayload = {
+  email: string
+  password?: string
+  confirmPassword?: string
+  firstName: string
+  lastName: string
+  company: string
+  registrationNumber: string
+  industry: string
+  country: string
+}
+
+export type Client = {
+  id: number
+  email: string
+  firstName: string
+  lastName: string
+  company: string
+  registrationNumber: string | null
+  industry: string | null
+  country: string | null
+  createdAt: string
+}
+
+export type ClientPayload = {
+  email: string
+  password?: string
+  confirmPassword?: string
+  firstName: string
+  lastName: string
+  company: string
+  registrationNumber: string
+  industry: string
+  country: string
+}
+
+export type Onboarding = {
+  id: number
+  email: string
+  firstName: string
+  lastName: string
+  company: string
+  registrationNumber: string | null
+  industry: string | null
+  country: string | null
+  createdAt: string
+}
+
+export type OnboardingPayload = {
   email: string
   password?: string
   confirmPassword?: string

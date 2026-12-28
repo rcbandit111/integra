@@ -6,6 +6,14 @@ import { ApiKeyNewPage } from './pages/ApiKeyNewPage'
 import { ApiKeysPage } from './pages/ApiKeysPage'
 import { HelpCenterPage } from './pages/HelpCenterPage'
 import { HomePage } from './pages/HomePage'
+import { ClientDetailPage } from './pages/ClientDetailPage'
+import { ClientEditPage } from './pages/ClientEditPage'
+import { ClientNewPage } from './pages/ClientNewPage'
+import { ClientsPage } from './pages/ClientsPage'
+import { OnboardingDetailPage } from './pages/OnboardingDetailPage'
+import { OnboardingEditPage } from './pages/OnboardingEditPage'
+import { OnboardingNewPage } from './pages/OnboardingNewPage'
+import { OnboardingsPage } from './pages/OnboardingsPage'
 import { LeadDetailPage } from './pages/LeadDetailPage'
 import { LeadEditPage } from './pages/LeadEditPage'
 import { LeadNewPage } from './pages/LeadNewPage'
@@ -36,6 +44,14 @@ export default function App() {
         <Route path="leads/new" element={<LeadNewPage />} />
         <Route path="leads/:id/edit" element={<LeadEditPage />} />
         <Route path="leads/:id" element={<LeadDetailPage />} />
+        <Route path="clients" element={<ClientsPage />} />
+        <Route path="clients/new" element={<ClientNewPage />} />
+        <Route path="clients/:id/edit" element={<ClientEditPage />} />
+        <Route path="clients/:id" element={<ClientDetailPage />} />
+        <Route path="onboardings" element={<OnboardingsPage />} />
+        <Route path="onboardings/new" element={<OnboardingNewPage />} />
+        <Route path="onboardings/:id/edit" element={<OnboardingEditPage />} />
+        <Route path="onboardings/:id" element={<OnboardingDetailPage />} />
         <Route path="sales-requests" element={<SalesRequestsPage />} />
         <Route path="sales-requests/new" element={<SalesRequestNewPage />} />
         <Route path="sales-requests/:id/edit" element={<SalesRequestEditPage />} />

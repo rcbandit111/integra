@@ -1,7 +1,9 @@
 package com.integra.service.web;
 
 import com.integra.service.domain.ApiKeyRepository;
+import com.integra.service.domain.ClientRepository;
 import com.integra.service.domain.LeadRepository;
+import com.integra.service.domain.OnboardingRepository;
 import com.integra.service.domain.PartnershipRequestRepository;
 import com.integra.service.domain.SalesRequestRepository;
 import com.integra.service.domain.SignupRepository;
@@ -23,6 +25,8 @@ public class TaskResource {
     private final TaskRepository taskRepository;
     private final SignupRepository signupRepository;
     private final LeadRepository leadRepository;
+    private final ClientRepository clientRepository;
+    private final OnboardingRepository onboardingRepository;
     private final SalesRequestRepository salesRequestRepository;
     private final PartnershipRequestRepository partnershipRequestRepository;
     private final ApiKeyRepository apiKeyRepository;
@@ -32,12 +36,16 @@ public class TaskResource {
             TaskRepository taskRepository,
             SignupRepository signupRepository,
             LeadRepository leadRepository,
+            ClientRepository clientRepository,
+            OnboardingRepository onboardingRepository,
             SalesRequestRepository salesRequestRepository,
             PartnershipRequestRepository partnershipRequestRepository,
             ApiKeyRepository apiKeyRepository) {
         this.taskRepository = taskRepository;
         this.signupRepository = signupRepository;
         this.leadRepository = leadRepository;
+        this.clientRepository = clientRepository;
+        this.onboardingRepository = onboardingRepository;
         this.salesRequestRepository = salesRequestRepository;
         this.partnershipRequestRepository = partnershipRequestRepository;
         this.apiKeyRepository = apiKeyRepository;
@@ -149,6 +157,8 @@ public class TaskResource {
         boolean exists = switch (resourceType) {
             case TaskResourceType.SIGNUP -> signupRepository.findById(resourceId).isPresent();
             case TaskResourceType.LEAD -> leadRepository.findById(resourceId).isPresent();
+            case TaskResourceType.CLIENT -> clientRepository.findById(resourceId).isPresent();
+            case TaskResourceType.ONBOARDING -> onboardingRepository.findById(resourceId).isPresent();
             case TaskResourceType.SALES_REQUEST -> salesRequestRepository.findById(resourceId).isPresent();
             case TaskResourceType.PARTNERSHIP_REQUEST ->
                     partnershipRequestRepository.findById(resourceId).isPresent();
