@@ -60,9 +60,8 @@ export function ApiKeyNewPage() {
             />
           </FormField>
           <FormField
-            label="API key"
+            label="API key/ Leave blank to generate a key automatically."
             htmlFor="api-key-value"
-            hint="Leave blank to generate a key automatically."
           >
             <input
               id="api-key-value"
