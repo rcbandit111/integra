@@ -1,12 +1,12 @@
 import { type FormEvent, useCallback, useRef, useState } from 'react'
 import { notesApi } from '../api/resources'
-import type { Note, NoteResourceType } from '../api/types'
+import type { Note, NoteResourceType, NoteStatus } from '../api/types'
 import { useAsync } from '../hooks/useAsync'
 import { formatDate } from '../utils/format'
 import { FormField } from './FormField'
 import { StatusBanner } from './StatusBanner'
 
-type NotesTab = 'active' | 'archived'
+type NotesTab = NoteStatus
 
 type ProfileNotesProps = {
   resourceType: NoteResourceType
@@ -17,7 +17,7 @@ const PAGE_SIZE = 100
 
 export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [tab, setTab] = useState<NotesTab>('active')
+  const [tab, setTab] = useState<NotesTab>('Active')
   const [label, setLabel] = useState('')
   const [body, setBody] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
@@ -29,16 +29,36 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
       notesApi.list({
         resourceType,
         resourceId,
-        archived: tab === 'archived',
+        status: tab,
         limit: PAGE_SIZE,
       }),
     [resourceId, resourceType, tab],
+  )
+
+  const loadActiveCount = useCallback(
+    () =>
+      notesApi.list({
+        resourceType,
+        resourceId,
+        status: 'Active',
+        limit: 1,
+      }),
+    [resourceId, resourceType],
   )
 
   const { data, error, loading, reload } = useAsync(
     loadNotes,
     `notes-${resourceType}-${resourceId}-${tab}`,
   )
+  const { data: activeCountPage, reload: reloadActiveCount } = useAsync(
+    loadActiveCount,
+    `notes-active-count-${resourceType}-${resourceId}`,
+  )
+
+  function refreshNotes() {
+    reload()
+    reloadActiveCount()
+  }
 
   function resetForm() {
     setLabel('')
@@ -75,8 +95,8 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
         resourceId,
       })
       closeDialog()
-      setTab('active')
-      reload()
+      setTab('Active')
+      refreshNotes()
     } catch (caught) {
       setFormError(caught instanceof Error ? caught.message : 'Could not add note')
     } finally {
@@ -84,16 +104,16 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
     }
   }
 
-  async function handleArchive(note: Note, archived: boolean) {
+  async function handleSetStatus(note: Note, status: NoteStatus) {
     try {
       setActionError(null)
-      await notesApi.setArchived(note.id, archived)
-      reload()
+      await notesApi.setStatus(note.id, status)
+      refreshNotes()
     } catch (caught) {
       setActionError(
         caught instanceof Error
           ? caught.message
-          : archived
+          : status === 'Archived'
             ? 'Could not archive note'
             : 'Could not restore note',
       )
@@ -101,6 +121,8 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
   }
 
   const notes = data?.items ?? []
+  const activeCount =
+    tab === 'Active' ? (data?.total ?? activeCountPage?.total ?? 0) : (activeCountPage?.total ?? 0)
 
   return (
     <article className="card notes-panel">
@@ -115,21 +137,21 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
           type="button"
           role="tab"
           id="notes-tab-active"
-          aria-selected={tab === 'active'}
+          aria-selected={tab === 'Active'}
           aria-controls="notes-panel"
-          className={tab === 'active' ? 'tab active' : 'tab'}
-          onClick={() => setTab('active')}
+          className={tab === 'Active' ? 'tab active' : 'tab'}
+          onClick={() => setTab('Active')}
         >
-          Active
+          Active({activeCount})
         </button>
         <button
           type="button"
           role="tab"
           id="notes-tab-archived"
-          aria-selected={tab === 'archived'}
+          aria-selected={tab === 'Archived'}
           aria-controls="notes-panel"
-          className={tab === 'archived' ? 'tab active' : 'tab'}
-          onClick={() => setTab('archived')}
+          className={tab === 'Archived' ? 'tab active' : 'tab'}
+          onClick={() => setTab('Archived')}
         >
           Archived
         </button>
@@ -138,14 +160,14 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
       <div
         id="notes-panel"
         role="tabpanel"
-        aria-labelledby={tab === 'active' ? 'notes-tab-active' : 'notes-tab-archived'}
+        aria-labelledby={tab === 'Active' ? 'notes-tab-active' : 'notes-tab-archived'}
       >
         {loading ? <StatusBanner tone="info">Loading notes…</StatusBanner> : null}
         {error ? <StatusBanner tone="error">{error}</StatusBanner> : null}
         {actionError ? <StatusBanner tone="error">{actionError}</StatusBanner> : null}
         {!loading && notes.length === 0 ? (
           <p className="muted">
-            {tab === 'active' ? 'No active notes.' : 'No archived notes.'}
+            {tab === 'Active' ? 'No active notes.' : 'No archived notes.'}
           </p>
         ) : null}
 
@@ -158,9 +180,11 @@ export function ProfileNotes({ resourceType, resourceId }: ProfileNotesProps) {
                   <button
                     type="button"
                     className="button secondary small"
-                    onClick={() => void handleArchive(note, tab === 'active')}
+                    onClick={() =>
+                      void handleSetStatus(note, tab === 'Active' ? 'Archived' : 'Active')
+                    }
                   >
-                    {tab === 'active' ? 'Archive' : 'Restore'}
+                    {tab === 'Active' ? 'Archive' : 'Restore'}
                   </button>
                 </div>
                 <p className="note-body">{note.content}</p>

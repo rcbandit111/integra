@@ -14,7 +14,9 @@ import jakarta.transaction.Transactional;
 
 import org.jooq.Condition;
 import org.jooq.DSLContext;
+import org.jooq.Field;
 import org.jooq.impl.DSL;
+import org.jooq.impl.SQLDataType;
 
 @ApplicationScoped
 public class NoteRepository {
@@ -36,9 +38,9 @@ public class NoteRepository {
             ListCriteria criteria,
             String resourceType,
             Long resourceId,
-            Boolean archived) {
+            NoteStatus status) {
         return dsl.selectFrom(NOTES)
-                .where(noteCondition(criteria, resourceType, resourceId, archived))
+                .where(noteCondition(criteria, resourceType, resourceId, status))
                 .orderBy(NOTES.ID.asc())
                 .offset(criteria.offset())
                 .limit(criteria.limit())
@@ -49,8 +51,8 @@ public class NoteRepository {
             ListCriteria criteria,
             String resourceType,
             Long resourceId,
-            Boolean archived) {
-        return dsl.fetchCount(NOTES, noteCondition(criteria, resourceType, resourceId, archived));
+            NoteStatus status) {
+        return dsl.fetchCount(NOTES, noteCondition(criteria, resourceType, resourceId, status));
     }
 
     public Optional<Note> findById(Long id) {
@@ -75,7 +77,7 @@ public class NoteRepository {
                 .set(NOTES.CREATED_BY, createdBy)
                 .set(NOTES.RESOURCE_TYPE, resourceType)
                 .set(NOTES.RESOURCE_ID, resourceId)
-                .set(NOTES.ARCHIVED, false)
+                .set(NOTES.STATUS, noteStatus(NoteStatus.Active))
                 .returningResult(
                         NOTES.ID,
                         NOTES.NAME,
@@ -85,7 +87,7 @@ public class NoteRepository {
                         NOTES.CREATED_BY,
                         NOTES.RESOURCE_TYPE,
                         NOTES.RESOURCE_ID,
-                        NOTES.ARCHIVED)
+                        NOTES.STATUS)
                 .fetchSingle(this::toNote);
     }
 
@@ -107,15 +109,15 @@ public class NoteRepository {
                         NOTES.CREATED_BY,
                         NOTES.RESOURCE_TYPE,
                         NOTES.RESOURCE_ID,
-                        NOTES.ARCHIVED)
+                        NOTES.STATUS)
                 .fetchOptional(this::toNote);
     }
 
     @Transactional
-    public Optional<Note> setArchived(Long id, boolean archived) {
+    public Optional<Note> setStatus(Long id, NoteStatus status) {
         OffsetDateTime updatedAt = Instant.now().atOffset(ZoneOffset.UTC);
         return dsl.update(NOTES)
-                .set(NOTES.ARCHIVED, archived)
+                .set(NOTES.STATUS, noteStatus(status))
                 .set(NOTES.UPDATED_AT, updatedAt)
                 .where(NOTES.ID.eq(id))
                 .returningResult(
@@ -127,7 +129,7 @@ public class NoteRepository {
                         NOTES.CREATED_BY,
                         NOTES.RESOURCE_TYPE,
                         NOTES.RESOURCE_ID,
-                        NOTES.ARCHIVED)
+                        NOTES.STATUS)
                 .fetchOptional(this::toNote);
     }
 
@@ -140,7 +142,7 @@ public class NoteRepository {
             ListCriteria criteria,
             String resourceType,
             Long resourceId,
-            Boolean archived) {
+            NoteStatus status) {
         Condition condition = DSL.noCondition();
         if (criteria.name() != null) {
             String pattern = SignupRepository.containsPattern(criteria.name());
@@ -158,14 +160,17 @@ public class NoteRepository {
         if (resourceId != null) {
             condition = condition.and(NOTES.RESOURCE_ID.eq(resourceId));
         }
-        if (archived != null) {
-            condition = condition.and(NOTES.ARCHIVED.eq(archived));
+        if (status != null) {
+            condition = condition.and(NOTES.STATUS.eq(noteStatus(status)));
         }
         return condition;
     }
 
+    private static Field<String> noteStatus(NoteStatus status) {
+        return DSL.field("{0}::note_status", SQLDataType.VARCHAR(16), DSL.val(status.name()));
+    }
+
     private Note toNote(org.jooq.Record record) {
-        Boolean archived = record.get(NOTES.ARCHIVED);
         return new Note(
                 record.get(NOTES.ID),
                 record.get(NOTES.NAME),
@@ -175,7 +180,7 @@ public class NoteRepository {
                 record.get(NOTES.CREATED_BY),
                 record.get(NOTES.RESOURCE_TYPE),
                 record.get(NOTES.RESOURCE_ID),
-                archived != null && archived);
+                NoteStatus.parse(record.get(NOTES.STATUS)));
     }
 
     private static Instant toInstant(OffsetDateTime value) {

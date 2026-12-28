@@ -8,6 +8,7 @@ import type {
   Note,
   NoteListParams,
   NotePayload,
+  NoteStatus,
   PageResponse,
   Task,
   TaskListParams,
@@ -39,6 +40,21 @@ function listQuery(params: ListParams = {}): string {
 }
 
 function noteListQuery(params: NoteListParams = {}): string {
+  const search = new URLSearchParams(listQuery(params).replace(/^\?/, ''))
+  if (params.resourceType) {
+    search.set('resource_type', params.resourceType)
+  }
+  if (params.resourceId != null) {
+    search.set('resource_id', String(params.resourceId))
+  }
+  if (params.status) {
+    search.set('status', params.status)
+  }
+  const query = search.toString()
+  return query ? `?${query}` : ''
+}
+
+function taskListQuery(params: TaskListParams = {}): string {
   const search = new URLSearchParams(listQuery(params).replace(/^\?/, ''))
   if (params.resourceType) {
     search.set('resource_type', params.resourceType)
@@ -154,16 +170,16 @@ export const notesApi = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  setArchived: (id: number, archived: boolean) =>
-    apiRequest<Note>(`/web/notes/${id}/archived`, {
+  setStatus: (id: number, status: NoteStatus) =>
+    apiRequest<Note>(`/web/notes/${id}/status`, {
       method: 'PUT',
-      body: JSON.stringify({ archived }),
+      body: JSON.stringify({ status }),
     }),
 }
 
 export const tasksApi = {
   list: (params?: TaskListParams) =>
-    apiRequest<PageResponse<Task>>(`/web/tasks${noteListQuery(params)}`),
+    apiRequest<PageResponse<Task>>(`/web/tasks${taskListQuery(params)}`),
   create: (payload: TaskPayload) =>
     apiRequest<Task>('/web/tasks', {
       method: 'POST',

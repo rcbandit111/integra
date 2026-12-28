@@ -19,6 +19,8 @@ export type NoteResourceType =
   | 'partnership-request'
   | 'api-key'
 
+export type NoteStatus = 'Active' | 'Archived'
+
 export type Note = {
   id: number
   name: string
@@ -28,7 +30,7 @@ export type Note = {
   createdBy: string
   resourceType: NoteResourceType | null
   resourceId: number | null
-  archived: boolean
+  status: NoteStatus
 }
 
 export type NotePayload = {
@@ -42,7 +44,7 @@ export type NotePayload = {
 export type NoteListParams = ListParams & {
   resourceType?: NoteResourceType
   resourceId?: number
-  archived?: boolean
+  status?: NoteStatus
 }
 
 export type Task = {
@@ -65,7 +67,11 @@ export type TaskPayload = {
   resourceId: number
 }
 
-export type TaskListParams = NoteListParams
+export type TaskListParams = ListParams & {
+  resourceType?: NoteResourceType
+  resourceId?: number
+  archived?: boolean
+}
 
 export type Signup = {
   id: number

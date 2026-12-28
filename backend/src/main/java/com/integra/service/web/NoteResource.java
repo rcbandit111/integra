@@ -4,6 +4,7 @@ import com.integra.service.domain.ApiKeyRepository;
 import com.integra.service.domain.LeadRepository;
 import com.integra.service.domain.Note;
 import com.integra.service.domain.NoteRepository;
+import com.integra.service.domain.NoteStatus;
 import com.integra.service.domain.PartnershipRequestRepository;
 import com.integra.service.domain.SalesRequestRepository;
 import com.integra.service.domain.SignupRepository;
@@ -50,12 +51,13 @@ public class NoteResource {
             @QueryParam("limit") Integer limit,
             @QueryParam("resource_type") String resourceType,
             @QueryParam("resource_id") Long resourceId,
-            @QueryParam("archived") Boolean archived) {
+            @QueryParam("status") String status) {
         var criteria = ListQuery.parse(name, createdAt, offset, limit);
         String resolvedType = resolveListResourceType(resourceType, resourceId);
+        NoteStatus resolvedStatus = resolveListStatus(status);
         return new PageResponse<>(
-                noteRepository.search(criteria, resolvedType, resourceId, archived),
-                noteRepository.count(criteria, resolvedType, resourceId, archived),
+                noteRepository.search(criteria, resolvedType, resourceId, resolvedStatus),
+                noteRepository.count(criteria, resolvedType, resourceId, resolvedStatus),
                 criteria.offset(),
                 criteria.limit());
     }
@@ -108,12 +110,13 @@ public class NoteResource {
     }
 
     @PUT
-    @Path("/{id}/archived")
-    public Note setArchived(@PathParam("id") Long id, NoteArchiveRequest body) {
-        if (body == null || body.archived() == null) {
-            throw new IllegalArgumentException("archived is required");
+    @Path("/{id}/status")
+    public Note setStatus(@PathParam("id") Long id, NoteStatusRequest body) {
+        if (body == null) {
+            throw new IllegalArgumentException("request body is required");
         }
-        return noteRepository.setArchived(id, body.archived())
+        NoteStatus status = NoteStatus.parse(body.status());
+        return noteRepository.setStatus(id, status)
                 .orElseThrow(NotFoundException::new);
     }
 
@@ -133,6 +136,13 @@ public class NoteResource {
             throw new IllegalArgumentException("resource_type and resource_id must be provided together");
         }
         return hasType ? NoteResourceType.parse(resourceType) : null;
+    }
+
+    private static NoteStatus resolveListStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return null;
+        }
+        return NoteStatus.parse(status);
     }
 
     private void requireParent(String resourceType, Long resourceId) {

@@ -11,5 +11,5 @@ public record Note(
         String createdBy,
         String resourceType,
         Long resourceId,
-        boolean archived) {
+        NoteStatus status) {
 }
