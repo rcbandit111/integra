@@ -23,9 +23,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
           <h1>Auth0 setup required</h1>
           <StatusBanner tone="error">{auth0MissingMessage()}</StatusBanner>
           <p className="muted">
-            Create a Single Page Application and an API in Auth0, then set{' '}
-            <code>VITE_AUTH0_DOMAIN</code>, <code>VITE_AUTH0_CLIENT_ID</code>, and{' '}
-            <code>VITE_AUTH0_AUDIENCE</code> in <code>src/apiBaseUrl.ts</code>.
+            Create a Single Page Application and an API in Auth0, then set the{' '}
+            <code>VITE_AUTH0_*</code> values in <code>src/apiBaseUrl.ts</code>. Add the same{' '}
+            <code>VITE_AUTH0_REDIRECT_URI</code> to Auth0 Allowed Callback URLs, Logout URLs, and
+            Web Origins.
           </p>
         </div>
       </section>

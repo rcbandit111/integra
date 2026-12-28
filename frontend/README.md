@@ -24,10 +24,20 @@ The console requires Auth0 login. Set these in `src/apiBaseUrl.ts`:
 - `VITE_AUTH0_DOMAIN` — Auth0 tenant domain
 - `VITE_AUTH0_CLIENT_ID` — SPA application client ID
 - `VITE_AUTH0_AUDIENCE` — Auth0 API identifier (must match the backend OIDC audience)
+- `VITE_AUTH0_REDIRECT_URI` — exact app origin used for login/logout redirects
 
-In Auth0, create a **Single Page Application** and an **API**. Allow callback, logout, and web
-origins for the Vite origin (for example `http://127.0.0.1:5173`). Enable **Refresh Token Rotation**
-on the SPA. API requests send `Authorization: Bearer <access_token>`.
+In Auth0 → Applications → your SPA → Settings, add the **same** value as
+`VITE_AUTH0_REDIRECT_URI` to:
+
+- Allowed Callback URLs
+- Allowed Logout URLs
+- Allowed Web Origins
+
+Deployed console uses
+`https://api-keys-integra-fe-peters-workspace.light-cloud.io`. For local Vite, also list
+`http://127.0.0.1:5173` and/or `http://localhost:5173` if you develop locally. Enable
+**Refresh Token Rotation** on the SPA. The Auth0 API identifier must match
+`VITE_AUTH0_AUDIENCE`. API requests send `Authorization: Bearer <access_token>`.
 
 ## Run
 
