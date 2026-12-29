@@ -222,10 +222,6 @@ td.row-actions {
   vertical-align: middle;
 }
 
-td.row-actions .button {
-  display: inline-block;
-}
-
 td.row-actions .button + .button {
   margin-left: 0.75rem;
 }
@@ -331,13 +327,20 @@ textarea {
 }
 
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   border-radius: 999px;
   padding: 0.65rem 1rem;
+  line-height: 1;
   background: var(--accent);
   color: white;
   text-decoration: none;
+  text-align: center;
   cursor: pointer;
+  box-sizing: border-box;
+  vertical-align: middle;
 }
 
 .button:disabled {
