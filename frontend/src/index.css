@@ -223,7 +223,7 @@ td.row-actions {
 }
 
 td.row-actions .button {
-  padding: calc(0.35rem + 6px) calc(0.75rem + 6px);
+  padding: calc(0.35rem + 8px) calc(0.75rem + 8px);
 }
 
 td.row-actions .button + .button {
