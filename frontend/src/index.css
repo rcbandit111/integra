@@ -223,7 +223,7 @@ td.row-actions {
 }
 
 td.row-actions .button {
-  padding: calc(0.35rem + 8px) calc(0.75rem + 8px);
+  padding: calc(0.35rem + 6px) calc(0.75rem + 6px);
 }
 
 td.row-actions .button + .button {
@@ -611,6 +611,20 @@ td {
 
 .help-list span {
   color: var(--muted);
+}
+
+.help-code {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: #17211d;
+  color: #efe8dc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  white-space: pre;
 }
 
 @media (max-width: 960px) {

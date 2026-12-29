@@ -44,7 +44,7 @@ export function LeadsPage() {
           <p>Browse leads from `/web/leads`.</p>
         </div>
         <Link className="button" to="/leads/new">
-          New lead
+          New Lead
         </Link>
       </div>
 

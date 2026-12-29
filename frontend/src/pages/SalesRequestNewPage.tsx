@@ -55,7 +55,7 @@ export function SalesRequestNewPage() {
           <p className="eyebrow">
             <Link to="/sales-requests">Sales requests</Link>
           </p>
-          <h1>New sales request</h1>
+          <h1>New Sales Request</h1>
           <p>Create an inbound sales lead through `/web/sales-requests`.</p>
         </div>
       </div>

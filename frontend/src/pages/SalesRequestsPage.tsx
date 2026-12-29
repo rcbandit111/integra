@@ -46,7 +46,7 @@ export function SalesRequestsPage() {
           <p>Browse inbound sales leads from `/web/sales-requests`.</p>
         </div>
         <Link className="button" to="/sales-requests/new">
-          New sales request
+          New Sales Request
         </Link>
       </div>
 

@@ -54,7 +54,7 @@ export function LeadNewPage() {
           <p className="eyebrow">
             <Link to="/leads">Leads</Link>
           </p>
-          <h1>New lead</h1>
+          <h1>New Lead</h1>
           <p>Create a lead through `/web/leads`.</p>
         </div>
       </div>

@@ -50,6 +50,33 @@ export function HelpCenterPage() {
       </article>
 
       <article className="card">
+        <h2>Signups</h2>
+        <p>
+          Browse and manage signups in the console under{' '}
+          <Link to="/signups">Signups</Link> (`/web/signups`). External systems can also create a
+          signup through the public API <code>POST /api/signups</code>. Required fields are email,
+          password, confirmPassword, firstName, lastName, and company. Optional fields are
+          registrationNumber, industry, and country. A successful create returns <code>201</code>{' '}
+          with the new signup (password is never returned).
+        </p>
+        <p>Example request:</p>
+        <pre className="help-code">{`curl -X POST 'https://api-keys-integra-be-peters-workspace.light-cloud.io/api/signups' \\
+  -H 'Content-Type: application/json' \\
+  -H 'Accept: application/json' \\
+  -d '{
+    "email": "ada.lovelace@example.com",
+    "password": "secret123",
+    "confirmPassword": "secret123",
+    "firstName": "Ada",
+    "lastName": "Lovelace",
+    "company": "Analytical Engines",
+    "registrationNumber": "REG-1",
+    "industry": "fintech",
+    "country": "UK"
+  }'`}</pre>
+      </article>
+
+      <article className="card">
         <h2>Profiles</h2>
         <p>
           A profile page shows the record, then Notes and Tasks. Use Active and Archived tabs, and
