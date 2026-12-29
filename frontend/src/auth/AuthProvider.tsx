@@ -1,48 +1,93 @@
-import { Auth0Provider } from '@auth0/auth0-react'
-import type { ReactNode } from 'react'
+import { Auth0Provider, useAuth0 } from '@auth0/auth0-react'
+import { useEffect, type ReactNode } from 'react'
 import {
-  auth0AuthorizationParams,
-  auth0Config,
-  auth0Configured,
-  auth0MissingMessage,
-} from '../auth0Config'
+  AUTH0_AUDIENCE,
+  AUTH0_CLIENT_ID,
+  AUTH0_DOMAIN,
+  AUTH0_REDIRECT_URI,
+} from '../apiBaseUrl'
+import { setAccessTokenGetter } from '../api/client'
 import { StatusBanner } from '../components/StatusBanner'
-import { AuthTokenBridge } from './AuthTokenBridge'
-import { RequireAuth } from './RequireAuth'
+
+const authorizationParams = {
+  redirect_uri: AUTH0_REDIRECT_URI,
+  audience: AUTH0_AUDIENCE,
+}
 
 type AuthProviderProps = {
   children: ReactNode
 }
 
-export function AuthProvider({ children }: AuthProviderProps) {
-  if (!auth0Configured) {
+function AuthGate({ children }: AuthProviderProps) {
+  const { getAccessTokenSilently, isAuthenticated, isLoading, error, loginWithRedirect } =
+    useAuth0()
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setAccessTokenGetter(null)
+      return
+    }
+
+    setAccessTokenGetter(async () => {
+      const token = await getAccessTokenSilently({
+        authorizationParams: { audience: AUTH0_AUDIENCE },
+      })
+      if (!token) {
+        throw new Error('Auth0 did not return an access token')
+      }
+      return token
+    })
+
+    return () => setAccessTokenGetter(null)
+  }, [getAccessTokenSilently, isAuthenticated])
+
+  if (isLoading) {
+    return (
+      <section className="auth-screen">
+        <StatusBanner tone="info">Checking sign-in…</StatusBanner>
+      </section>
+    )
+  }
+
+  if (error) {
+    return (
+      <section className="auth-screen">
+        <StatusBanner tone="error">{error.message}</StatusBanner>
+        <button type="button" className="button" onClick={() => void loginWithRedirect()}>
+          Try again
+        </button>
+      </section>
+    )
+  }
+
+  if (!isAuthenticated) {
     return (
       <section className="auth-screen">
         <div className="auth-card">
           <p className="eyebrow">Integra</p>
-          <h1>Auth0 setup required</h1>
-          <StatusBanner tone="error">{auth0MissingMessage()}</StatusBanner>
-          <p className="muted">
-            Create a Single Page Application and an API in Auth0, then set the{' '}
-            <code>VITE_AUTH0_*</code> values in <code>src/apiBaseUrl.ts</code>. Add the same{' '}
-            <code>VITE_AUTH0_REDIRECT_URI</code> to Auth0 Allowed Callback URLs, Logout URLs, and
-            Web Origins.
-          </p>
+          <h1>Sign in</h1>
+          <p>Use Auth0 to open the Integra web console.</p>
+          <button type="button" className="button" onClick={() => void loginWithRedirect()}>
+            Log in
+          </button>
         </div>
       </section>
     )
   }
 
+  return children
+}
+
+export function AuthProvider({ children }: AuthProviderProps) {
   return (
     <Auth0Provider
-      domain={auth0Config.domain}
-      clientId={auth0Config.clientId}
-      authorizationParams={auth0AuthorizationParams}
+      domain={AUTH0_DOMAIN}
+      clientId={AUTH0_CLIENT_ID}
+      authorizationParams={authorizationParams}
       cacheLocation="localstorage"
       useRefreshTokens
     >
-      <AuthTokenBridge />
-      <RequireAuth>{children}</RequireAuth>
+      <AuthGate>{children}</AuthGate>
     </Auth0Provider>
   )
 }

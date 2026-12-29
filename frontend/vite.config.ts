@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import { resolveBackendUrl } from './src/config.ts'
+import { resolveBackendUrl } from './src/apiBaseUrl.ts'
 
 const apiProxy = {
   '/web': {

@@ -1,4 +1,3 @@
-import { getAccessToken } from '../auth/accessToken'
 import { apiUrl } from '../apiBaseUrl'
 
 export class ApiError extends Error {
@@ -9,6 +8,21 @@ export class ApiError extends Error {
     this.name = 'ApiError'
     this.status = status
   }
+}
+
+type AccessTokenGetter = () => Promise<string>
+
+let accessTokenGetter: AccessTokenGetter | null = null
+
+export function setAccessTokenGetter(getter: AccessTokenGetter | null): void {
+  accessTokenGetter = getter
+}
+
+async function getAccessToken(): Promise<string | null> {
+  if (!accessTokenGetter) {
+    return null
+  }
+  return accessTokenGetter()
 }
 
 async function readBody(response: Response): Promise<string> {
@@ -46,11 +60,9 @@ async function readErrorMessage(response: Response, text: string): Promise<strin
   if (response.status === 401) {
     return 'Not authenticated'
   }
-
   if (response.status === 403) {
     return 'Not authorized'
   }
-
   if (response.status === 404) {
     return 'Record not found'
   }

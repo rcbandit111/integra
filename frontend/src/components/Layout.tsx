@@ -1,7 +1,7 @@
 import { useAuth0 } from '@auth0/auth0-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useState } from 'react'
-import { auth0Config } from '../auth0Config'
+import { AUTH0_REDIRECT_URI } from '../apiBaseUrl'
 
 const links = [
   { to: '/', label: 'Overview', end: true },
@@ -61,7 +61,7 @@ export function Layout() {
               className="nav-link auth-logout"
               onClick={() =>
                 logout({
-                  logoutParams: { returnTo: auth0Config.redirectUri },
+                  logoutParams: { returnTo: AUTH0_REDIRECT_URI },
                 })
               }
             >
